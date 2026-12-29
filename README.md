@@ -7,6 +7,10 @@
 
 **SoChillTeam** là plugin quản lý Team viết mới sạch 100%, sử dụng scheduler gốc của Folia (`AsyncScheduler`, `GlobalRegionScheduler`, `EntityScheduler`, `teleportAsync`), lưu trữ SQLite/MySQL qua HikariCP và đồng bộ đầy đủ **13 giao diện GUI** tùy chỉnh theo file YAML.
 
+## Tải xuống nhanh
+
+- **Plugin JAR (v1.0.0):** [SoChillTeam-1.0.0.jar](https://github.com/tazmnc/SoChillTeam/raw/main/releases/SoChillTeam-1.0.0.jar)
+
 ---
 
 ## Yêu cầu & Cài đặt

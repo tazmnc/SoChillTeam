@@ -17,7 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Paginated team color selector GUI (menu/color-gui.yml).
+ * Paginated team color selector GUI (menu/color-gui.yml) with pagination blanking,
+ * silent refresh, and admin inspect mode.
  */
 public final class ColorGui extends AbstractMenu {
 
@@ -25,11 +26,13 @@ public final class ColorGui extends AbstractMenu {
     private final List<TeamColor> colors;
     private final int maxPages;
     private final int page;
+    private final boolean adminMode;
     private final Map<Integer, TeamColor> slotToColor = new HashMap<>();
 
-    public ColorGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, int page) {
+    public ColorGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, int page, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
+        this.adminMode = adminMode;
         this.colors = guiManager.getSettings().getColors();
         int perPage = Math.max(1, layout.getPrimaryGrid().contentSlots().size());
         this.maxPages = totalPages(colors.size(), perPage);
@@ -46,7 +49,7 @@ public final class ColorGui extends AbstractMenu {
     @Override
     protected void populate(Inventory inv, MenuLayout.Grid grid) {
         slotToColor.clear();
-        renderStaticItems(inv, grid);
+        renderStaticItemsPaginated(inv, grid, page, maxPages);
 
         String itemName = layout.getStringValue("color-item-name", "%color%&l%name%");
         List<String> availableLore = layout.getStringListValue("color-item-lore");
@@ -63,11 +66,11 @@ public final class ColorGui extends AbstractMenu {
             slotToColor.put(slot, color);
 
             boolean selected = color.key().equalsIgnoreCase(team.getColorKey());
-            boolean locked = color.requiresPermission() && !viewer.hasPermission(color.permission());
+            boolean locked = !adminMode && color.requiresPermission() && !viewer.hasPermission(color.permission());
             List<String> lore = selected ? selectedLore : (locked ? lockedLore : availableLore);
 
             inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(color.material(), Material.WHITE_WOOL))
-                    .name(ColorUtils.replacePlaceholders(itemName, "%color%", color.color(), "%name%", color.name()))
+                    .name(applyText(itemName, "%color%", color.color(), "%name%", color.name()))
                     .lore(replaceLore(lore, "%color%", color.color(), "%name%", color.name()))
                     .glow(selected)
                     .hideFlags()
@@ -80,16 +83,18 @@ public final class ColorGui extends AbstractMenu {
         int slot = event.getRawSlot();
         MenuLayout.MenuItemDef def = itemDefAt(slot);
         if (def != null) {
+            if (isPrevPageItem(def) && page <= 0) return;
+            if (isNextPageItem(def) && page + 1 >= maxPages) return;
             String action = def.resolveAction(event.getClick());
             if (action == null) return;
             playClick();
             switch (action) {
-                case "go_back" -> guiManager.openSettingsMenu(viewer);
+                case "go_back" -> guiManager.openSettingsMenu(viewer, team, adminMode, true);
                 case "to_next_page" -> {
-                    if (page + 1 < maxPages) guiManager.openColorMenu(viewer, page + 1);
+                    if (page + 1 < maxPages) guiManager.openColorMenu(viewer, team, page + 1, adminMode, false);
                 }
                 case "to_previous_page" -> {
-                    if (page > 0) guiManager.openColorMenu(viewer, page - 1);
+                    if (page > 0) guiManager.openColorMenu(viewer, team, page - 1, adminMode, false);
                 }
                 default -> {}
             }
@@ -99,7 +104,7 @@ public final class ColorGui extends AbstractMenu {
         TeamColor chosen = slotToColor.get(slot);
         if (chosen == null) return;
         playClick();
-        guiManager.getTeamManager().changeColor(viewer, team, chosen);
-        guiManager.openColorMenu(viewer, page);
+        guiManager.getTeamManager().changeColor(viewer, team, chosen, adminMode);
+        guiManager.openColorMenu(viewer, team, page, adminMode, false);
     }
 }

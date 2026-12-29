@@ -258,6 +258,10 @@ error-no-allies:
   text: "&cYou don't have any allies."
   display-type: CHAT
   enabled: true
+error-admin-cant-ally:
+  text: "&cAdmins can't ally teams."
+  display-type: CHAT
+  enabled: true
 error-name-is-illegal:
   text: '&cThe name you choose is not allowed.'
   display-type: CHAT

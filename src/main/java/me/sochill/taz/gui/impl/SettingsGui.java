@@ -4,7 +4,6 @@ import me.sochill.taz.gui.AbstractMenu;
 import me.sochill.taz.gui.GuiManager;
 import me.sochill.taz.gui.MenuLayout;
 import me.sochill.taz.model.Team;
-import me.sochill.taz.util.ColorUtils;
 import me.sochill.taz.util.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -14,15 +13,18 @@ import org.bukkit.inventory.Inventory;
 import java.util.Map;
 
 /**
- * Team settings GUI (menu/settings-gui.yml) with tag change, color picker, and friendly fire toggle.
+ * Team settings GUI (menu/settings-gui.yml) with pre-validated tag change,
+ * dynamic friendly fire wool toggle, silent refresh, and admin inspect mode.
  */
 public final class SettingsGui extends AbstractMenu {
 
     private final Team team;
+    private final boolean adminMode;
 
-    public SettingsGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team) {
+    public SettingsGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
+        this.adminMode = adminMode;
     }
 
     @Override
@@ -40,7 +42,7 @@ public final class SettingsGui extends AbstractMenu {
             if (def == null) continue;
             if ("friendly-fire".equals(def.key())) {
                 inv.setItem(entry.getKey(), new ItemBuilder(ItemBuilder.resolveMaterial(toggleMat, Material.GREEN_WOOL))
-                        .name(ColorUtils.replacePlaceholders(def.name(), "%toggle%", toggleWord, "%team_tag%", team.getTag()))
+                        .name(applyText(def.name(), "%toggle%", toggleWord, "%team_tag%", team.getTag()))
                         .lore(replaceLore(def.lore(), "%toggle%", toggleWord, "%team_tag%", team.getTag()))
                         .customModelData(def.customModelData())
                         .hideFlags()
@@ -60,27 +62,28 @@ public final class SettingsGui extends AbstractMenu {
         playClick();
 
         switch (action) {
-            case "go_back" -> guiManager.openTeamMenu(viewer);
-            case "open_color" -> guiManager.openColorMenu(viewer, 0);
+            case "go_back" -> guiManager.openTeamMenu(viewer, team, adminMode, true);
+            case "open_color" -> guiManager.openColorMenu(viewer, team, 0, adminMode, true);
             case "friendly_fire" -> {
-                guiManager.getTeamManager().toggleFriendlyFire(viewer, team);
-                guiManager.openSettingsMenu(viewer);
+                guiManager.getTeamManager().toggleFriendlyFire(viewer, team, adminMode);
+                guiManager.openSettingsMenu(viewer, team, adminMode, false);
             }
             case "settag" -> {
-                if (!team.isOwner(viewer.getUniqueId())) {
-                    guiManager.getLanguage().send(viewer, "error-not-owner");
-                    guiManager.getSounds().play(viewer, "error");
+                if (!guiManager.getTeamManager().canStartTagChange(viewer, team, adminMode)) {
                     return;
                 }
                 viewer.closeInventory();
                 guiManager.getLanguage().send(viewer, "info-chat-team-tag",
                         "%max%", String.valueOf(guiManager.getSettings().getTeamTagMaxLength()));
                 guiManager.getChatInput().awaitInput(viewer, newTag -> {
+                    if (!guiManager.getTeamManager().validateTag(viewer, newTag, team.getTag())) {
+                        return;
+                    }
                     String reason = guiManager.getConfirmReason("set-tag-reason", "Set tag: %tag%", "%tag%", newTag);
                     guiManager.openConfirmMenu(viewer, reason, () -> {
-                        guiManager.getTeamManager().changeTag(viewer, team, newTag);
-                        guiManager.openSettingsMenu(viewer);
-                    }, () -> guiManager.openSettingsMenu(viewer));
+                        guiManager.getTeamManager().changeTag(viewer, team, newTag, adminMode);
+                        guiManager.openSettingsMenu(viewer, team, adminMode, false);
+                    }, () -> guiManager.openSettingsMenu(viewer, team, adminMode, false));
                 });
             }
             default -> {}

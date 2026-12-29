@@ -1,12 +1,6 @@
 inventory:
   title: '&b✹ &7Team Leaderboard &8(%page%/%max%)'
-  disposition:
-    - '---------'
-    - '-*******-'
-    - '-*******-'
-    - '-*******-'
-    - '-*******-'
-    - 'p---c---n'
+  disposition: '----l----'
   rows: 6
 settings:
   max-loaded-elements: 32

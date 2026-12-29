@@ -6,7 +6,6 @@ import me.sochill.taz.gui.MenuLayout;
 import me.sochill.taz.model.Team;
 import me.sochill.taz.util.ColorUtils;
 import me.sochill.taz.util.ItemBuilder;
-import me.sochill.taz.util.NumberUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -15,7 +14,8 @@ import org.bukkit.inventory.Inventory;
 import java.util.List;
 
 /**
- * 6-row paginated team leaderboard GUI (menu/leaderboard-gui.yml).
+ * 6-row paginated team leaderboard GUI (menu/leaderboard-gui.yml) with podium layout,
+ * pagination blanking, silent refresh, and compact score formatting.
  */
 public final class LeaderboardGui extends AbstractMenu {
 
@@ -43,7 +43,7 @@ public final class LeaderboardGui extends AbstractMenu {
 
     @Override
     protected void populate(Inventory inv, MenuLayout.Grid grid) {
-        renderStaticItems(inv, grid);
+        renderStaticItemsPaginated(inv, grid, page, maxPages);
 
         MenuLayout.MenuItemDef teamDef = layout.getItemByKey("team");
         if (teamDef == null) {
@@ -60,14 +60,14 @@ public final class LeaderboardGui extends AbstractMenu {
             String[] ph = {
                     "%rank%", String.valueOf(team.getRank() > 0 ? team.getRank() : idx + 1),
                     "%team_tag%", team.getTag(),
-                    "%team_score%", NumberUtils.formatPlain(team.getScore()),
+                    "%team_score%", guiManager.getSettings().formatMoney(team.getScore()),
                     "%team_bank%", guiManager.getSettings().formatMoney(team.getBankBalance()),
                     "%team_kills%", String.valueOf(kills),
                     "%team_deaths%", String.valueOf(deaths),
                     "%team_members%", String.valueOf(team.getMembers().size())
             };
             inv.setItem(slots.get(i), new ItemBuilder(ItemBuilder.resolveMaterial(teamDef.material(), Material.PLAYER_HEAD))
-                    .name(ColorUtils.replacePlaceholders(teamDef.name(), ph))
+                    .name(applyText(teamDef.name(), ph))
                     .lore(replaceLore(teamDef.lore(), ph))
                     .customModelData(teamDef.customModelData())
                     .skullOwner(team.getOwnerUuid())
@@ -80,16 +80,18 @@ public final class LeaderboardGui extends AbstractMenu {
     public void onClick(InventoryClickEvent event) {
         MenuLayout.MenuItemDef def = itemDefAt(event.getRawSlot());
         if (def == null) return;
+        if (isPrevPageItem(def) && page <= 0) return;
+        if (isNextPageItem(def) && page + 1 >= maxPages) return;
         String action = def.resolveAction(event.getClick());
         if (action == null) return;
         playClick();
         switch (action) {
             case "go_back" -> guiManager.openTeamMenu(viewer);
             case "next", "to_next_page" -> {
-                if (page + 1 < maxPages) guiManager.openLeaderboardMenu(viewer, page + 1);
+                if (page + 1 < maxPages) guiManager.openLeaderboardMenu(viewer, page + 1, false);
             }
             case "previous", "to_previous_page" -> {
-                if (page > 0) guiManager.openLeaderboardMenu(viewer, page - 1);
+                if (page > 0) guiManager.openLeaderboardMenu(viewer, page - 1, false);
             }
             default -> {}
         }

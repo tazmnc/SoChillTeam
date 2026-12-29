@@ -8,6 +8,7 @@ import me.sochill.taz.model.Team;
 import me.sochill.taz.model.TeamMember;
 import me.sochill.taz.util.ColorUtils;
 import me.sochill.taz.util.ItemBuilder;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -21,12 +22,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Paginated alliances management GUI (menu/allies-gui.yml).
+ * Paginated alliances management GUI (menu/allies-gui.yml) with owner-based ally limits,
+ * configurable empty-slot click type/action, pagination blanking, and admin inspect mode.
  */
 public final class AlliesGui extends AbstractMenu {
 
     private final Team team;
     private final int page;
+    private final boolean adminMode;
     private final List<Team> allies = new ArrayList<>();
     private final int maxPages;
     private final boolean canManage;
@@ -34,15 +37,17 @@ public final class AlliesGui extends AbstractMenu {
     private final Map<Integer, Team> slotToAlly = new HashMap<>();
     private final Map<Integer, Boolean> inviteSlots = new HashMap<>();
 
-    public AlliesGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, int page) {
+    public AlliesGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, int page, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
+        this.adminMode = adminMode;
         for (UUID allyId : team.getAllies()) {
             guiManager.getTeamManager().getTeam(allyId).ifPresent(allies::add);
         }
         TeamMember viewerMember = team.getMember(viewer.getUniqueId());
-        this.canManage = viewerMember != null && viewerMember.hasPermission(RolePermission.MANAGE_ALLIANCE);
-        this.maxAllies = guiManager.getTeamManager().getMaxAllies(viewer);
+        this.canManage = adminMode || (viewerMember != null && viewerMember.hasPermission(RolePermission.MANAGE_ALLIANCE));
+        Player ownerOnline = Bukkit.getPlayer(team.getOwnerUuid());
+        this.maxAllies = guiManager.getTeamManager().getMaxAllies(ownerOnline != null ? ownerOnline : viewer);
         int perPage = Math.max(1, layout.getPrimaryGrid().contentSlots().size());
         int totalDisplaySlots = Math.max(allies.size(), maxAllies);
         this.maxPages = totalPages(totalDisplaySlots, perPage);
@@ -61,18 +66,17 @@ public final class AlliesGui extends AbstractMenu {
         slotToAlly.clear();
         inviteSlots.clear();
 
+        renderStaticItemsPaginated(inv, grid, page, maxPages);
+
         for (Map.Entry<Integer, Character> entry : grid.slotSymbols().entrySet()) {
             MenuLayout.MenuItemDef def = layout.getItemBySymbol(entry.getValue());
-            if (def == null) continue;
-            if ("owner".equals(def.key())) {
+            if (def != null && "owner".equals(def.key())) {
                 inv.setItem(entry.getKey(), new ItemBuilder(ItemBuilder.resolveMaterial(def.material(), Material.PLAYER_HEAD))
-                        .name(ColorUtils.replacePlaceholders(def.name(), "%team%", team.getTag()))
+                        .name(applyText(def.name(), "%team%", team.getTag()))
                         .lore(replaceLore(def.lore(), "%team%", team.getTag()))
                         .skullOwner(team.getOwnerUuid())
                         .hideFlags()
                         .build());
-            } else {
-                inv.setItem(entry.getKey(), buildItem(def));
             }
         }
 
@@ -96,14 +100,14 @@ public final class AlliesGui extends AbstractMenu {
                 slotToAlly.put(slot, ally);
                 if (canManage) {
                     inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(variantMat, Material.PLAYER_HEAD))
-                            .name(ColorUtils.replacePlaceholders(variantName, "%team%", ally.getTag()))
+                            .name(applyText(variantName, "%team%", ally.getTag()))
                             .lore(replaceLore(variantLore, "%team%", ally.getTag()))
                             .skullOwner(ally.getOwnerUuid())
                             .hideFlags()
                             .build());
                 } else {
                     inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(normalMat, Material.PLAYER_HEAD))
-                            .name(ColorUtils.replacePlaceholders(normalName, "%team%", ally.getTag()))
+                            .name(applyText(normalName, "%team%", ally.getTag()))
                             .skullOwner(ally.getOwnerUuid())
                             .hideFlags()
                             .build());
@@ -111,7 +115,7 @@ public final class AlliesGui extends AbstractMenu {
             } else if (idx < maxAllies && canManage) {
                 inviteSlots.put(slot, Boolean.TRUE);
                 inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(emptyMat, Material.GREEN_STAINED_GLASS_PANE))
-                        .name(emptyName)
+                        .name(applyText(emptyName))
                         .hideFlags()
                         .build());
             }
@@ -123,16 +127,18 @@ public final class AlliesGui extends AbstractMenu {
         int slot = event.getRawSlot();
         MenuLayout.MenuItemDef def = itemDefAt(slot);
         if (def != null) {
+            if (isPrevPageItem(def) && page <= 0) return;
+            if (isNextPageItem(def) && page + 1 >= maxPages) return;
             String action = def.resolveAction(event.getClick());
             if (action == null) return;
             playClick();
             switch (action) {
-                case "go_back" -> guiManager.openTeamMenu(viewer);
+                case "go_back" -> guiManager.openTeamMenu(viewer, team, adminMode, true);
                 case "to_next_page" -> {
-                    if (page + 1 < maxPages) guiManager.openAlliesMenu(viewer, page + 1);
+                    if (page + 1 < maxPages) guiManager.openAlliesMenu(viewer, team, page + 1, adminMode, false);
                 }
                 case "to_previous_page" -> {
-                    if (page > 0) guiManager.openAlliesMenu(viewer, page - 1);
+                    if (page > 0) guiManager.openAlliesMenu(viewer, team, page - 1, adminMode, false);
                 }
                 default -> {}
             }
@@ -140,10 +146,22 @@ public final class AlliesGui extends AbstractMenu {
         }
 
         if (inviteSlots.containsKey(slot)) {
+            String requiredClick = layout.getStringValue("empty-slot-click-type", "left-click");
+            String action = layout.getStringValue("empty-slot-action", "invite_ally");
+            if (!MenuLayout.matchesClickType(requiredClick, event.getClick())) {
+                return;
+            }
             playClick();
-            viewer.closeInventory();
-            guiManager.getLanguage().send(viewer, "info-chat-add-ally");
-            guiManager.getChatInput().awaitInput(viewer, targetName -> guiManager.getTeamManager().sendAllyInvite(viewer, targetName));
+            if (adminMode) {
+                guiManager.getLanguage().send(viewer, "error-admin-cant-ally");
+                guiManager.getSounds().play(viewer, "error");
+                return;
+            }
+            if ("invite_ally".equalsIgnoreCase(action)) {
+                viewer.closeInventory();
+                guiManager.getLanguage().send(viewer, "info-chat-add-ally");
+                guiManager.getChatInput().awaitInput(viewer, targetName -> guiManager.getTeamManager().sendAllyInvite(viewer, targetName));
+            }
             return;
         }
 
@@ -152,9 +170,9 @@ public final class AlliesGui extends AbstractMenu {
             playClick();
             String reason = guiManager.getConfirmReason("delete-ally", "Break alliance?");
             guiManager.openConfirmMenu(viewer, reason, () -> {
-                guiManager.getTeamManager().removeAlly(viewer, team, ally);
-                guiManager.openAlliesMenu(viewer, page);
-            }, () -> guiManager.openAlliesMenu(viewer, page));
+                guiManager.getTeamManager().removeAlly(viewer, team, ally, adminMode);
+                guiManager.openAlliesMenu(viewer, team, page, adminMode, false);
+            }, () -> guiManager.openAlliesMenu(viewer, team, page, adminMode, false));
         }
     }
 }

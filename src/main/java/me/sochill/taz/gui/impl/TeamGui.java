@@ -3,6 +3,8 @@ package me.sochill.taz.gui.impl;
 import me.sochill.taz.gui.AbstractMenu;
 import me.sochill.taz.gui.GuiManager;
 import me.sochill.taz.gui.MenuLayout;
+import me.sochill.taz.model.Team;
+import me.sochill.taz.util.ColorUtils;
 import me.sochill.taz.util.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -13,21 +15,29 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Main team menu (menu/team-gui.yml). Switches between disposition (in team) and
- * disposition-alternative (no team).
+ * Main team menu (menu/team-gui.yml). Switches between disposition (in team / admin inspect)
+ * and disposition-alternative (no team).
  */
 public final class TeamGui extends AbstractMenu {
 
-    private final boolean hasTeam;
+    private final Team targetTeam;
+    private final boolean adminMode;
+    private final boolean showTeamLayout;
 
     public TeamGui(GuiManager guiManager, MenuLayout layout, Player viewer) {
+        this(guiManager, layout, viewer, guiManager.getTeamManager().getTeamByPlayer(viewer).orElse(null), false);
+    }
+
+    public TeamGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team targetTeam, boolean adminMode) {
         super(guiManager, layout, viewer);
-        this.hasTeam = guiManager.getTeamManager().hasTeam(viewer);
+        this.targetTeam = targetTeam;
+        this.adminMode = adminMode;
+        this.showTeamLayout = adminMode || targetTeam != null;
     }
 
     @Override
     protected MenuLayout.Grid activeGrid() {
-        if (!hasTeam && layout.getAlternativeGrid() != null) {
+        if (!showTeamLayout && layout.getAlternativeGrid() != null) {
             return layout.getAlternativeGrid();
         }
         return layout.getPrimaryGrid();
@@ -35,13 +45,13 @@ public final class TeamGui extends AbstractMenu {
 
     @Override
     protected void populate(Inventory inv, MenuLayout.Grid grid) {
-        String createLeaveTitle = hasTeam
+        String createLeaveTitle = showTeamLayout
                 ? layout.getStringValue("leave-team-title", "&e&lLEAVE TEAM")
                 : layout.getStringValue("create-team-title", "&e&lCREATE TEAM");
-        String createLeaveMat = hasTeam
+        String createLeaveMat = showTeamLayout
                 ? layout.getStringValue("leave-team-material", "DARK_OAK_DOOR")
                 : layout.getStringValue("create-team-material", "GREEN_BED");
-        List<String> createLeaveLore = hasTeam
+        List<String> createLeaveLore = showTeamLayout
                 ? layout.getStringListValue("leave-team-lore")
                 : layout.getStringListValue("create-team-lore");
 
@@ -49,9 +59,12 @@ public final class TeamGui extends AbstractMenu {
             MenuLayout.MenuItemDef def = layout.getItemBySymbol(entry.getValue());
             if (def == null) continue;
             if ("create-team".equals(def.key())) {
+                String nameTemplate = (def.name() == null || def.name().isBlank()) ? "%title%" : def.name();
+                String resolvedName = applyText(ColorUtils.replacePlaceholders(nameTemplate, "%title%", createLeaveTitle));
+                List<String> resolvedLore = replaceLore(createLeaveLore);
                 inv.setItem(entry.getKey(), new ItemBuilder(ItemBuilder.resolveMaterial(createLeaveMat, Material.GREEN_BED))
-                        .name(createLeaveTitle)
-                        .lore(createLeaveLore)
+                        .name(resolvedName)
+                        .lore(resolvedLore)
                         .customModelData(def.customModelData())
                         .hideFlags()
                         .build());
@@ -71,7 +84,12 @@ public final class TeamGui extends AbstractMenu {
 
         switch (action) {
             case "create_or_leave_team" -> {
-                if (hasTeam) {
+                if (adminMode) {
+                    guiManager.getLanguage().send(viewer, "info-use-disband-command");
+                    guiManager.getSounds().play(viewer, "error");
+                    return;
+                }
+                if (showTeamLayout) {
                     String reason = guiManager.getConfirmReason("leave-reason", "Quit your team");
                     guiManager.openConfirmMenu(viewer, reason, () -> {
                         viewer.closeInventory();
@@ -81,27 +99,37 @@ public final class TeamGui extends AbstractMenu {
                     if (!guiManager.getTeamManager().canStartTeamCreation(viewer)) {
                         return;
                     }
-                    String reason = guiManager.getConfirmReason("create-reason", "Create new team");
-                    guiManager.openConfirmMenu(viewer, reason, () -> {
-                        viewer.closeInventory();
-                        guiManager.getLanguage().send(viewer, "info-chat-team-tag",
-                                "%max%", String.valueOf(guiManager.getSettings().getTeamTagMaxLength()));
-                        guiManager.getChatInput().awaitInput(viewer, tag -> {
+                    viewer.closeInventory();
+                    guiManager.getLanguage().send(viewer, "info-chat-team-tag",
+                            "%max%", String.valueOf(guiManager.getSettings().getTeamTagMaxLength()));
+                    guiManager.getChatInput().awaitInput(viewer, tag -> {
+                        if (!guiManager.getTeamManager().validateTag(viewer, tag, null)) {
+                            return;
+                        }
+                        String reason = guiManager.getConfirmReason("create-reason", "Create new team");
+                        guiManager.openConfirmMenu(viewer, reason, () -> {
                             if (guiManager.getTeamManager().createTeam(viewer, tag)) {
-                                guiManager.openTeamMenu(viewer);
+                                viewer.closeInventory();
                             }
+                        }, () -> {
+                            guiManager.getLanguage().send(viewer, "info-cancelled");
+                            guiManager.openTeamMenu(viewer);
                         });
-                    }, () -> guiManager.openTeamMenu(viewer));
+                    });
                 }
             }
-            case "show_invites" -> guiManager.openMailboxMenu(viewer, 0);
-            case "show_stats" -> guiManager.openStatsMenu(viewer);
-            case "open_home_menu" -> guiManager.openHomeMenu(viewer, 0);
-            case "show_team_enderchest" -> guiManager.openEnderchest(viewer);
-            case "show_members" -> guiManager.openMembersMenu(viewer, 0);
-            case "open_team_bank" -> guiManager.openBankMenu(viewer);
-            case "show_allies" -> guiManager.openAlliesMenu(viewer, 0);
-            case "open_settings" -> guiManager.openSettingsMenu(viewer);
+            case "show_invites" -> {
+                if (!adminMode) {
+                    guiManager.openMailboxMenu(viewer, 0, true);
+                }
+            }
+            case "show_stats" -> guiManager.openStatsMenu(viewer, targetTeam, adminMode, true);
+            case "open_home_menu" -> guiManager.openHomeMenu(viewer, targetTeam, 0, adminMode, true);
+            case "show_team_enderchest" -> guiManager.openEnderchest(viewer, targetTeam, adminMode);
+            case "show_members" -> guiManager.openMembersMenu(viewer, targetTeam, 0, adminMode, true);
+            case "open_team_bank" -> guiManager.openBankMenu(viewer, targetTeam, adminMode, true);
+            case "show_allies" -> guiManager.openAlliesMenu(viewer, targetTeam, 0, adminMode, true);
+            case "open_settings" -> guiManager.openSettingsMenu(viewer, targetTeam, adminMode, true);
             default -> {}
         }
     }

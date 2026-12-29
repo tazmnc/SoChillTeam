@@ -170,7 +170,7 @@ public final class SoChillTeamPlugin extends JavaPlugin {
         bindCommand("team", teamCmd, teamCmd);
         bindCommand("teamchat", new TeamChatCommand(teamManager, languageConfig, soundConfig), null);
         bindCommand("allychat", new AllyChatCommand(teamManager, settingsConfig, languageConfig, soundConfig), null);
-        TeamAdminCommand adminCmd = new TeamAdminCommand(teamManager, settingsConfig, languageConfig, soundConfig);
+        TeamAdminCommand adminCmd = new TeamAdminCommand(teamManager, guiManager, settingsConfig, languageConfig, soundConfig);
         bindCommand("teamadmin", adminCmd, adminCmd);
         bindCommand("teamreload", new TeamReloadCommand(this, languageConfig, soundConfig), null);
     }

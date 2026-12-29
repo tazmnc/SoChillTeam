@@ -14,8 +14,9 @@ import java.util.Map;
 
 /**
  * Pure-Java parser and model for menu/*.yml configurations.
- * Supports 5-slot hopper layouts (e.g., confirm-gui.yml) and 9-column chest layouts
- * with both whole-row wildcard ("*") and inline wildcard ('*') content slots.
+ * Supports 5-slot hopper layouts (e.g., confirm-gui.yml), 9-column chest layouts
+ * with whole-row wildcard ("*") or inline wildcard ('*'), spaces as air,
+ * and single-row leaderboard podium expansion ("----l----" with rows >= 3).
  */
 public final class MenuLayout {
 
@@ -84,6 +85,8 @@ public final class MenuLayout {
                 List<String> lore = is.getStringList("lore");
                 String material = is.getString("material", "STONE");
                 Integer cmd = is.contains("custom-model-data") ? is.getInt("custom-model-data") : null;
+                String textureHead = is.getString("texture-head", null);
+                String ownerHead = is.getString("owner-head", null);
                 String symStr = is.getString("symbol", "");
                 Character symbol = (symStr != null && !symStr.isEmpty()) ? symStr.charAt(0) : null;
                 Map<String, String> actions = new LinkedHashMap<>();
@@ -96,7 +99,9 @@ public final class MenuLayout {
                         }
                     }
                 }
-                MenuItemDef def = new MenuItemDef(key, name, lore, material, cmd, symbol, Collections.unmodifiableMap(actions));
+                MenuItemDef def = new MenuItemDef(
+                        key, name, lore, material, cmd, textureHead, ownerHead, symbol, Collections.unmodifiableMap(actions)
+                );
                 byKey.put(key, def);
                 if (symbol != null) {
                     bySymbol.put(symbol, def);
@@ -131,11 +136,23 @@ public final class MenuLayout {
                 char c = row.charAt(i);
                 if (c == '*') {
                     contentSlots.add(i);
-                } else {
+                } else if (c != ' ') {
                     symbols.put(i, c);
                 }
             }
             return new Grid(true, 5, Collections.unmodifiableMap(symbols), Collections.unmodifiableList(contentSlots));
+        }
+
+        // Single 9-character leaderboard podium row (original LeaderboardGuiConfig: "----l----" with rows >= 3)
+        if (lines.size() == 1 && lines.get(0).length() == 9 && rowsOverride != null && rowsOverride >= 3 && lines.get(0).contains("l")) {
+            int totalRows = Math.min(6, rowsOverride);
+            List<String> lbRows = new ArrayList<>(totalRows);
+            lbRows.add(lines.get(0).replace('l', '*'));
+            for (int r = 1; r < totalRows - 1; r++) {
+                lbRows.add("-*******-");
+            }
+            lbRows.add("p---c---n");
+            return buildChestGrid(lbRows);
         }
 
         int starRowCount = 0;
@@ -169,6 +186,10 @@ public final class MenuLayout {
             }
         }
 
+        return buildChestGrid(expandedRows);
+    }
+
+    private static Grid buildChestGrid(List<String> expandedRows) {
         int totalRows = Math.max(1, Math.min(6, expandedRows.size()));
         Map<Integer, Character> symbols = new LinkedHashMap<>();
         List<Integer> contentSlots = new ArrayList<>();
@@ -179,12 +200,32 @@ public final class MenuLayout {
                 char ch = row.charAt(c);
                 if (ch == '*') {
                     contentSlots.add(slot);
-                } else {
+                } else if (ch != ' ') {
                     symbols.put(slot, ch);
                 }
             }
         }
         return new Grid(false, totalRows * 9, Collections.unmodifiableMap(symbols), Collections.unmodifiableList(contentSlots));
+    }
+
+    /**
+     * Strictly checks whether a Bukkit ClickType matches a YAML click-type string.
+     */
+    public static boolean matchesClickType(String configClickType, ClickType actual) {
+        if (configClickType == null || configClickType.isBlank() || actual == null) {
+            return false;
+        }
+        String norm = configClickType.trim().toLowerCase(Locale.ROOT);
+        return switch (norm) {
+            case "left", "left-click" -> actual == ClickType.LEFT;
+            case "right", "right-click" -> actual == ClickType.RIGHT;
+            case "shift-left", "shift-left-click" -> actual == ClickType.SHIFT_LEFT;
+            case "shift-right", "shift-right-click" -> actual == ClickType.SHIFT_RIGHT;
+            case "shift", "shift-click" -> actual == ClickType.SHIFT_LEFT || actual == ClickType.SHIFT_RIGHT;
+            case "middle", "middle-click" -> actual == ClickType.MIDDLE;
+            case "any" -> true;
+            default -> false;
+        };
     }
 
     public String getTitle() {
@@ -208,7 +249,6 @@ public final class MenuLayout {
         return v == null ? fallback : String.valueOf(v);
     }
 
-    @SuppressWarnings("unchecked")
     public List<String> getStringListValue(String key) {
         Object v = values.get(key);
         if (v instanceof List<?> list) {
@@ -260,6 +300,8 @@ public final class MenuLayout {
             List<String> lore,
             String material,
             Integer customModelData,
+            String textureHead,
+            String ownerHead,
             Character symbol,
             Map<String, String> actions
     ) {
@@ -267,24 +309,24 @@ public final class MenuLayout {
             if (actions == null || actions.isEmpty() || clickType == null) {
                 return null;
             }
-            String exactKey = switch (clickType) {
-                case LEFT -> "left-click";
-                case RIGHT -> "right-click";
-                case SHIFT_LEFT -> "shift-left-click";
-                case SHIFT_RIGHT -> "shift-right-click";
-                case MIDDLE -> "middle-click";
-                default -> null;
-            };
-            if (exactKey != null && actions.containsKey(exactKey)) {
-                return actions.get(exactKey);
+            for (Map.Entry<String, String> entry : actions.entrySet()) {
+                if (matchesClickType(entry.getKey(), clickType)) {
+                    return entry.getValue();
+                }
             }
-            if ((clickType == ClickType.SHIFT_LEFT || clickType == ClickType.SHIFT_RIGHT) && actions.containsKey("shift-click")) {
-                return actions.get("shift-click");
+            return null;
+        }
+
+        public boolean hasActionIgnoreCase(String targetAction) {
+            if (actions == null || targetAction == null) {
+                return false;
             }
-            if (actions.containsKey("any")) {
-                return actions.get("any");
+            for (String v : actions.values()) {
+                if (targetAction.equalsIgnoreCase(v)) {
+                    return true;
+                }
             }
-            return actions.get("left-click");
+            return false;
         }
     }
 }

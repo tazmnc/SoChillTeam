@@ -3,6 +3,7 @@ package me.sochill.taz;
 import me.sochill.taz.config.MenuConfigManager;
 import me.sochill.taz.gui.MenuLayout;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.inventory.ClickType;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -34,13 +35,31 @@ class MenuLayoutTest {
     }
 
     @Test
-    void confirmGuiIsFiveSlotHopper() {
+    void confirmGuiIsFiveSlotHopperWithStrictLeftClick() {
         MenuLayout layout = load("confirm-gui.yml");
         assertTrue(layout.getPrimaryGrid().hopper());
         assertEquals(5, layout.getPrimaryGrid().size());
         assertEquals(Set.of('b', 'c'), Set.copyOf(layout.getPrimaryGrid().slotSymbols().values()));
-        assertEquals("confirm", layout.getItemBySymbol('c').actions().get("left-click"));
-        assertEquals("cancel", layout.getItemBySymbol('b').actions().get("left-click"));
+        assertEquals("confirm", layout.getItemBySymbol('c').resolveAction(ClickType.LEFT));
+        assertEquals("cancel", layout.getItemBySymbol('b').resolveAction(ClickType.LEFT));
+        // Strict click-type enforcement: right click must NOT fall back to left-click action
+        assertNull(layout.getItemBySymbol('c').resolveAction(ClickType.RIGHT));
+        assertNull(layout.getItemBySymbol('b').resolveAction(ClickType.RIGHT));
+    }
+
+    @Test
+    void matchesClickTypeStrictlyChecksConfiguredVariants() {
+        assertTrue(MenuLayout.matchesClickType("left-click", ClickType.LEFT));
+        assertFalse(MenuLayout.matchesClickType("left-click", ClickType.RIGHT));
+        assertTrue(MenuLayout.matchesClickType("right-click", ClickType.RIGHT));
+        assertFalse(MenuLayout.matchesClickType("right-click", ClickType.LEFT));
+        assertTrue(MenuLayout.matchesClickType("shift-click", ClickType.SHIFT_LEFT));
+        assertTrue(MenuLayout.matchesClickType("shift-click", ClickType.SHIFT_RIGHT));
+        assertFalse(MenuLayout.matchesClickType("shift-click", ClickType.LEFT));
+        assertTrue(MenuLayout.matchesClickType("shift-left-click", ClickType.SHIFT_LEFT));
+        assertFalse(MenuLayout.matchesClickType("shift-left-click", ClickType.SHIFT_RIGHT));
+        assertTrue(MenuLayout.matchesClickType("shift-right-click", ClickType.SHIFT_RIGHT));
+        assertFalse(MenuLayout.matchesClickType("shift-right-click", ClickType.SHIFT_LEFT));
     }
 
     @Test
@@ -69,9 +88,14 @@ class MenuLayoutTest {
         assertEquals(36, playerStats.getPrimaryGrid().size());
         assertEquals(27, playerStats.getPrimaryGrid().contentSlots().size());
 
+        // Single-line disposition '----l----' with rows: 6 expands to 1 podium slot (4) + 4*7 framed slots + p---c---n bar
         MenuLayout leaderboard = load("leaderboard-gui.yml");
         assertEquals(54, leaderboard.getPrimaryGrid().size());
-        assertEquals(28, leaderboard.getPrimaryGrid().contentSlots().size());
+        assertEquals(29, leaderboard.getPrimaryGrid().contentSlots().size());
+        assertEquals(4, leaderboard.getPrimaryGrid().contentSlots().get(0));
+        assertEquals(Character.valueOf('p'), leaderboard.getPrimaryGrid().slotSymbols().get(45));
+        assertEquals(Character.valueOf('c'), leaderboard.getPrimaryGrid().slotSymbols().get(49));
+        assertEquals(Character.valueOf('n'), leaderboard.getPrimaryGrid().slotSymbols().get(53));
     }
 
     @Test
@@ -91,7 +115,7 @@ class MenuLayoutTest {
     }
 
     @Test
-    void teamGuiHasBothPrimaryAndAlternativeDispositions() {
+    void teamGuiHasBothDispositionsAndTitlePlaceholder() {
         MenuLayout team = load("team-gui.yml");
         assertEquals(27, team.getPrimaryGrid().size());
         assertNotNull(team.getAlternativeGrid());
@@ -100,6 +124,7 @@ class MenuLayoutTest {
         assertTrue(team.getAlternativeGrid().slotSymbols().containsValue('i'));
         assertTrue(team.getAlternativeGrid().slotSymbols().containsValue('c'));
         assertFalse(team.getAlternativeGrid().slotSymbols().containsValue('x'));
+        assertTrue(team.getItemByKey("create-team").name().contains("%title%"));
     }
 
     @Test
@@ -110,11 +135,12 @@ class MenuLayoutTest {
 
         MenuLayout settings = load("settings-gui.yml");
         assertEquals(9, settings.getPrimaryGrid().size());
-        assertEquals("friendly_fire", settings.getItemBySymbol('f').actions().get("left-click"));
+        assertEquals("friendly_fire", settings.getItemBySymbol('f').resolveAction(ClickType.LEFT));
+        assertNull(settings.getItemBySymbol('f').resolveAction(ClickType.RIGHT));
 
         MenuLayout stats = load("stats-gui.yml");
         assertEquals(27, stats.getPrimaryGrid().size());
-        assertEquals("kills", stats.getItemBySymbol('k').actions().get("left-click"));
-        assertEquals("level", stats.getItemBySymbol('v').actions().get("left-click"));
+        assertEquals("kills", stats.getItemBySymbol('k').resolveAction(ClickType.LEFT));
+        assertEquals("level", stats.getItemBySymbol('v').resolveAction(ClickType.LEFT));
     }
 }

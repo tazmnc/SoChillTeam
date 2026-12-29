@@ -1,6 +1,6 @@
 # SoChillTeam
 
-- **Phiên bản:** `1.0.0`
+- **Phiên bản:** `1.0.1`
 - **Tác giả (Dev):** `MinhTaz`
 - **Hỗ trợ máy chủ:** **Folia** (`folia-supported: true`) & **Paper / Spigot** `1.20` – `1.21.x`
 - **Java yêu cầu:** `Java 17+`
@@ -9,7 +9,7 @@
 
 ## Tải xuống nhanh
 
-- **Plugin JAR (v1.0.0):** [SoChillTeam-1.0.0.jar](https://github.com/tazmnc/SoChillTeam/raw/main/releases/SoChillTeam-1.0.0.jar)
+- **Plugin JAR (v1.0.1):** [SoChillTeam-1.0.1.jar](https://github.com/tazmnc/SoChillTeam/raw/main/releases/SoChillTeam-1.0.1.jar)
 
 ---
 
@@ -26,7 +26,7 @@
 - **WorldGuard**, **Essentials**, **DeluxeCombat**: khai báo tương thích thứ tự nạp plugin.
 
 ### Cách cài đặt
-1. Tải file `SoChillTeam-1.0.0.jar` và bỏ vào thư mục `plugins/` của server.
+1. Tải file `SoChillTeam-1.0.1.jar` và bỏ vào thư mục `plugins/` của server.
 2. Khởi động lại server để plugin tự sinh toàn bộ cấu hình:
    - `plugins/SoChillTeam/settings.yml`
    - `plugins/SoChillTeam/database.yml`
@@ -89,7 +89,7 @@
 ### Lệnh quản trị (`sochillteam.admin` hoặc `team.admin`)
 - `/teamadmin help` (`/ta help`) — Xem trợ giúp lệnh admin.
 - `/teamadmin delete <teamTag>` (`remove`) — Giải tán team và xuất log vào `plugins/SoChillTeam/adminLogs/`.
-- `/teamadmin inspect <teamTag>` — Xem chi tiết team.
+- `/teamadmin inspect <teamTag>` — Mở GUI team ở chế độ Admin Inspect (xem & quản lý trực tiếp; trên console in dạng chữ).
 - `/teamadmin check <player>` — Kiểm tra người chơi đang ở team nào.
 - `/teamadmin unally <team1> <team2>` — Hủy liên minh giữa 2 team.
 - `/teamadmin enderchest <player|teamTag>` (`ec`) — Mở rương Ender chung của team.
@@ -168,10 +168,10 @@ Yêu cầu **JDK 17+** và **Maven 3.8+**:
 mvn -B clean test package
 ```
 
-File JAR xuất ra tại: `target/SoChillTeam-1.0.0.jar`.
+File JAR xuất ra tại: `target/SoChillTeam-1.0.1.jar`.
 
 ---
 
 ## Lưu ý
 - Plugin hiện chưa tích hợp công cụ chuyển đổi dữ liệu từ plugin cũ (BetterTeams / SimpleClans / UltimateClans).
-- Đã kiểm thử tự động bằng JUnit 5 (11/11 tests pass); nên thử nghiệm trên môi trường staging trước khi đưa vào server production.
+- Đã kiểm thử tự động bằng JUnit 5 (12/12 tests pass); nên thử nghiệm trên môi trường staging trước khi đưa vào server production.

@@ -15,7 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Base class for all SoChillTeam GUI menus.
+ * Base class for all SoChillTeam GUI menus with PAPI support, AIR slots,
+ * skull texture/owner parsing, and smart pagination arrow blanking.
  */
 public abstract class AbstractMenu {
 
@@ -40,11 +41,12 @@ public abstract class AbstractMenu {
     public void open() {
         MenuLayout.Grid grid = activeGrid();
         SoChillGuiHolder holder = new SoChillGuiHolder(this, viewer.getUniqueId());
+        String resolvedTitle = guiManager.getLanguage().applyPapi(viewer, formatTitle());
         Inventory inv;
         if (grid.hopper()) {
-            inv = Bukkit.createInventory(holder, InventoryType.HOPPER, ColorUtils.toComponent(formatTitle()));
+            inv = Bukkit.createInventory(holder, InventoryType.HOPPER, ColorUtils.toComponent(resolvedTitle));
         } else {
-            inv = Bukkit.createInventory(holder, grid.size(), ColorUtils.toComponent(formatTitle()));
+            inv = Bukkit.createInventory(holder, grid.size(), ColorUtils.toComponent(resolvedTitle));
         }
         holder.setInventory(inv);
         populate(inv, grid);
@@ -64,18 +66,64 @@ public abstract class AbstractMenu {
         }
     }
 
+    protected void renderStaticItemsPaginated(Inventory inv, MenuLayout.Grid grid, int page, int maxPages, String... placeholders) {
+        MenuLayout.MenuItemDef blankDef = layout.getItemBySymbol('-');
+        if (blankDef == null) {
+            blankDef = layout.getItemByKey("blank");
+        }
+        for (Map.Entry<Integer, Character> entry : grid.slotSymbols().entrySet()) {
+            MenuLayout.MenuItemDef def = layout.getItemBySymbol(entry.getValue());
+            if (def == null) continue;
+            if (isPrevPageItem(def) && page <= 0) {
+                inv.setItem(entry.getKey(), blankDef != null ? buildItem(blankDef, placeholders) : null);
+                continue;
+            }
+            if (isNextPageItem(def) && page + 1 >= maxPages) {
+                inv.setItem(entry.getKey(), blankDef != null ? buildItem(blankDef, placeholders) : null);
+                continue;
+            }
+            inv.setItem(entry.getKey(), buildItem(def, placeholders));
+        }
+    }
+
+    protected boolean isPrevPageItem(MenuLayout.MenuItemDef def) {
+        return def.hasActionIgnoreCase("to_previous_page") || def.hasActionIgnoreCase("previous");
+    }
+
+    protected boolean isNextPageItem(MenuLayout.MenuItemDef def) {
+        return def.hasActionIgnoreCase("to_next_page") || def.hasActionIgnoreCase("next");
+    }
+
     protected ItemStack buildItem(MenuLayout.MenuItemDef def, String... placeholders) {
-        String name = ColorUtils.replacePlaceholders(def.name(), placeholders);
+        Material mat = ItemBuilder.resolveMaterial(def.material(), Material.STONE);
+        if (mat == Material.AIR) {
+            return null;
+        }
+        String name = applyText(def.name(), placeholders);
         List<String> lore = new ArrayList<>(def.lore().size());
         for (String line : def.lore()) {
-            lore.add(ColorUtils.replacePlaceholders(line, placeholders));
+            lore.add(applyText(line, placeholders));
         }
-        return new ItemBuilder(ItemBuilder.resolveMaterial(def.material(), Material.STONE))
+        ItemBuilder builder;
+        if (def.textureHead() != null && !def.textureHead().isBlank()) {
+            builder = new ItemBuilder(Material.PLAYER_HEAD).skullTexture(def.textureHead());
+        } else if (def.ownerHead() != null && !def.ownerHead().isBlank()) {
+            String owner = applyText(def.ownerHead(), placeholders);
+            builder = new ItemBuilder(Material.PLAYER_HEAD).skullOwnerName(owner);
+        } else {
+            builder = new ItemBuilder(mat);
+        }
+        return builder
                 .name(name)
                 .lore(lore)
                 .customModelData(def.customModelData())
                 .hideFlags()
                 .build();
+    }
+
+    protected String applyText(String raw, String... placeholders) {
+        String replaced = ColorUtils.replacePlaceholders(raw, placeholders);
+        return guiManager.getLanguage().applyPapi(viewer, replaced);
     }
 
     protected MenuLayout.MenuItemDef itemDefAt(int slot) {
@@ -94,14 +142,10 @@ public abstract class AbstractMenu {
         return (int) Math.ceil((double) itemCount / perPage);
     }
 
-    protected String replaceListLine(String line, String... placeholders) {
-        return ColorUtils.replacePlaceholders(line, placeholders);
-    }
-
     protected List<String> replaceLore(List<String> template, String... placeholders) {
         List<String> out = new ArrayList<>(template.size());
         for (String line : template) {
-            out.add(ColorUtils.replacePlaceholders(line, placeholders));
+            out.add(applyText(line, placeholders));
         }
         return out;
     }

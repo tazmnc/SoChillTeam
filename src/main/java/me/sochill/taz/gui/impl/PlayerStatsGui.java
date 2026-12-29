@@ -23,20 +23,24 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Paginated per-member statistics leaderboard GUI (menu/playerstats-gui.yml).
+ * Paginated per-member statistics leaderboard GUI (menu/playerstats-gui.yml)
+ * with pagination blanking, player-head-owner resolution, disable-economy handling, and admin inspect mode.
  */
 public final class PlayerStatsGui extends AbstractMenu {
 
     private final Team team;
     private final String category;
+    private final boolean adminMode;
     private final List<MemberStatRow> rows = new ArrayList<>();
     private final int maxPages;
     private final int page;
 
-    public PlayerStatsGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, String category, int page) {
+    public PlayerStatsGui(GuiManager guiManager, MenuLayout layout, Player viewer,
+                          Team team, String category, int page, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
         this.category = category;
+        this.adminMode = adminMode;
         for (TeamMember member : team.getMembers().values()) {
             double val = resolveStatValue(member);
             rows.add(new MemberStatRow(member, val));
@@ -57,7 +61,9 @@ public final class PlayerStatsGui extends AbstractMenu {
             case "blocks_broken" -> user != null ? user.getStat(CustomStatistics.BLOCKS_BROKEN) : 0;
             case "blocks_placed" -> user != null ? user.getStat(CustomStatistics.BLOCKS_PLACED) : 0;
             case "level" -> user != null ? user.getStat(CustomStatistics.LEVEL) : 0;
-            case "money" -> guiManager.getVault().getBalance(Bukkit.getOfflinePlayer(member.getUuid()));
+            case "money" -> guiManager.getSettings().isDisableEconomy()
+                    ? 0.0
+                    : guiManager.getVault().getBalance(Bukkit.getOfflinePlayer(member.getUuid()));
             case "playtime" -> {
                 OfflinePlayer off = Bukkit.getOfflinePlayer(member.getUuid());
                 try {
@@ -81,10 +87,7 @@ public final class PlayerStatsGui extends AbstractMenu {
             case "playtime" -> NumberUtils.formatPlaytime((long) value);
             default -> String.valueOf((long) value);
         };
-        String fallback = switch (category) {
-            case "money" -> "$%value%";
-            default -> "%value%";
-        };
+        String fallback = "money".equals(category) ? "$%value%" : "%value%";
         return ColorUtils.replacePlaceholders(layout.getStringValue(templateKey, fallback), "%value%", formattedNum);
     }
 
@@ -97,10 +100,11 @@ public final class PlayerStatsGui extends AbstractMenu {
 
     @Override
     protected void populate(Inventory inv, MenuLayout.Grid grid) {
-        renderStaticItems(inv, grid);
+        renderStaticItemsPaginated(inv, grid, page, maxPages);
 
         String headMat = layout.getStringValue("player-head-material", "PLAYER_HEAD");
         String headTitle = layout.getStringValue("player-head-title", "&b%player%");
+        String headOwnerTemplate = layout.getStringValue("player-head-owner", "%player%");
         List<String> headLore = layout.getStringListValue("player-head-lore");
 
         List<Integer> slots = grid.contentSlots();
@@ -111,12 +115,17 @@ public final class PlayerStatsGui extends AbstractMenu {
             MemberStatRow row = rows.get(idx);
             String valueText = formatStatValue(row.value());
             String[] ph = {"%player%", row.member().getUsername(), "%value%", valueText};
-            inv.setItem(slots.get(i), new ItemBuilder(ItemBuilder.resolveMaterial(headMat, Material.PLAYER_HEAD))
-                    .name(ColorUtils.replacePlaceholders(headTitle, ph))
+            ItemBuilder builder = new ItemBuilder(ItemBuilder.resolveMaterial(headMat, Material.PLAYER_HEAD))
+                    .name(applyText(headTitle, ph))
                     .lore(replaceLore(headLore, ph))
-                    .skullOwner(row.member().getUuid())
-                    .hideFlags()
-                    .build());
+                    .hideFlags();
+            String resolvedOwner = ColorUtils.replacePlaceholders(headOwnerTemplate, ph);
+            if (resolvedOwner.equalsIgnoreCase(row.member().getUsername())) {
+                builder.skullOwner(row.member().getUuid());
+            } else {
+                builder.skullOwnerName(resolvedOwner);
+            }
+            inv.setItem(slots.get(i), builder.build());
         }
     }
 
@@ -124,16 +133,18 @@ public final class PlayerStatsGui extends AbstractMenu {
     public void onClick(InventoryClickEvent event) {
         MenuLayout.MenuItemDef def = itemDefAt(event.getRawSlot());
         if (def == null) return;
+        if (isPrevPageItem(def) && page <= 0) return;
+        if (isNextPageItem(def) && page + 1 >= maxPages) return;
         String action = def.resolveAction(event.getClick());
         if (action == null) return;
         playClick();
         switch (action) {
-            case "go_back" -> guiManager.openStatsMenu(viewer);
+            case "go_back" -> guiManager.openStatsMenu(viewer, team, adminMode, true);
             case "to_next_page" -> {
-                if (page + 1 < maxPages) guiManager.openPlayerStatsMenu(viewer, category, page + 1);
+                if (page + 1 < maxPages) guiManager.openPlayerStatsMenu(viewer, team, category, page + 1, adminMode, false);
             }
             case "to_previous_page" -> {
-                if (page > 0) guiManager.openPlayerStatsMenu(viewer, category, page - 1);
+                if (page > 0) guiManager.openPlayerStatsMenu(viewer, team, category, page - 1, adminMode, false);
             }
             default -> {}
         }

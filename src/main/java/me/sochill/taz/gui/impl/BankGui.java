@@ -12,7 +12,7 @@ import org.bukkit.inventory.Inventory;
 import java.util.Map;
 
 /**
- * Team bank deposit/withdraw GUI (menu/bank-gui.yml).
+ * Team bank deposit/withdraw GUI (menu/bank-gui.yml) with silent refresh and admin inspect mode.
  */
 public final class BankGui extends AbstractMenu {
 
@@ -34,10 +34,12 @@ public final class BankGui extends AbstractMenu {
     );
 
     private final Team team;
+    private final boolean adminMode;
 
-    public BankGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team) {
+    public BankGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
+        this.adminMode = adminMode;
     }
 
     @Override
@@ -60,17 +62,17 @@ public final class BankGui extends AbstractMenu {
         playClick();
 
         switch (action) {
-            case "go_back" -> guiManager.openTeamMenu(viewer);
+            case "go_back" -> guiManager.openTeamMenu(viewer, team, adminMode, true);
             case "explain" -> guiManager.getLanguage().send(viewer, "info-bank-explain");
             default -> {
                 Double delta = AMOUNTS.get(action);
                 if (delta == null) return;
                 if (delta > 0) {
-                    guiManager.getTeamManager().depositBank(viewer, team, delta);
+                    guiManager.getTeamManager().depositBank(viewer, team, delta, adminMode);
                 } else {
-                    guiManager.getTeamManager().withdrawBank(viewer, team, -delta);
+                    guiManager.getTeamManager().withdrawBank(viewer, team, -delta, adminMode);
                 }
-                guiManager.openBankMenu(viewer);
+                guiManager.openBankMenu(viewer, team, adminMode, false);
             }
         }
     }

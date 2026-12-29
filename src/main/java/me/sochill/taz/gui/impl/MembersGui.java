@@ -16,26 +16,31 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * Paginated members management GUI (menu/members-gui.yml).
+ * Paginated members management GUI (menu/members-gui.yml) with dynamic variant lore filtering,
+ * configurable empty-slot click type/action, pagination blanking, and shared live refresh.
  */
 public final class MembersGui extends AbstractMenu {
 
     private final Team team;
     private final int page;
+    private final boolean adminMode;
     private final List<TeamMember> members;
     private final int maxPages;
     private final boolean canManage;
     private final Map<Integer, TeamMember> slotToMember = new HashMap<>();
     private final Map<Integer, Boolean> inviteSlots = new HashMap<>();
 
-    public MembersGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, int page) {
+    public MembersGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, int page, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
+        this.adminMode = adminMode;
         this.members = team.getNonOwnerMembersSorted();
         int perPage = Math.max(1, layout.getPrimaryGrid().contentSlots().size());
         Player ownerOnline = Bukkit.getPlayer(team.getOwnerUuid());
@@ -44,8 +49,12 @@ public final class MembersGui extends AbstractMenu {
         this.maxPages = totalPages(totalDisplaySlots, perPage);
         this.page = Math.max(0, Math.min(page, this.maxPages - 1));
         TeamMember viewerMember = team.getMember(viewer.getUniqueId());
-        this.canManage = viewerMember != null && viewerMember.hasPermission(RolePermission.MANAGE_MEMBERS);
+        this.canManage = adminMode || (viewerMember != null && viewerMember.hasPermission(RolePermission.MANAGE_MEMBERS));
     }
+
+    public UUID getTeamUuid() { return team.getTeamUuid(); }
+    public int getPage() { return page; }
+    public boolean isAdminMode() { return adminMode; }
 
     @Override
     protected String formatTitle() {
@@ -59,20 +68,19 @@ public final class MembersGui extends AbstractMenu {
         slotToMember.clear();
         inviteSlots.clear();
 
-        // Static items with special handling for owner head
+        renderStaticItemsPaginated(inv, grid, page, maxPages);
+
+        // Replace owner slot with leader skull
         for (Map.Entry<Integer, Character> entry : grid.slotSymbols().entrySet()) {
             MenuLayout.MenuItemDef def = layout.getItemBySymbol(entry.getValue());
-            if (def == null) continue;
-            if ("owner".equals(def.key())) {
-                String name = ColorUtils.replacePlaceholders(def.name(), "%player%", team.getOwnerName());
+            if (def != null && "owner".equals(def.key())) {
+                String name = applyText(def.name(), "%player%", team.getOwnerName());
                 inv.setItem(entry.getKey(), new ItemBuilder(ItemBuilder.resolveMaterial(def.material(), Material.PLAYER_HEAD))
                         .name(name)
-                        .lore(def.lore())
+                        .lore(replaceLore(def.lore(), "%player%", team.getOwnerName()))
                         .skullOwner(team.getOwnerUuid())
                         .hideFlags()
                         .build());
-            } else {
-                inv.setItem(entry.getKey(), buildItem(def));
             }
         }
 
@@ -100,39 +108,68 @@ public final class MembersGui extends AbstractMenu {
                 TeamMember member = members.get(idx);
                 slotToMember.put(slot, member);
                 String roleName = member.getRole() != null ? member.getRole().getName() : "Member";
-                boolean showVariant = canManage && viewerMember != null && !member.getUuid().equals(viewer.getUniqueId())
-                        && viewerMember.isHigherThan(member);
+                boolean showVariant = adminMode
+                        || (canManage && viewerMember != null && !member.getUuid().equals(viewer.getUniqueId())
+                        && viewerMember.isHigherThan(member));
                 if (showVariant) {
-                    Role promo = TeamMember.getNextPromotionRole(member.getRole(), ascRoles);
-                    Role demo = TeamMember.getNextDemotionRole(member.getRole(), ascRoles);
-                    String promoLabel = (promo != null && (viewerMember.getRole().isLeader() || viewerMember.getRole().isHigherThan(promo)))
-                            ? promo.getName() : "Max";
-                    String demoLabel = demo != null ? demo.getName() : "Min";
+                    boolean canPromote = adminMode
+                            ? (member.getRole() != null && !member.getRole().isLeader() && TeamMember.getNextPromotionRole(member.getRole(), ascRoles) != null)
+                            : viewerMember.canPromote(member, ascRoles);
+                    boolean canDemote = adminMode
+                            ? (member.getRole() != null && !member.getRole().isLeader() && TeamMember.getNextDemotionRole(member.getRole(), ascRoles) != null)
+                            : viewerMember.canDemote(member, ascRoles);
+                    boolean canKick = adminMode
+                            ? (member.getRole() != null && !member.getRole().isLeader())
+                            : viewerMember.canKick(member);
+                    Role promo = canPromote ? TeamMember.getNextPromotionRole(member.getRole(), ascRoles) : null;
+                    Role demo = canDemote ? TeamMember.getNextDemotionRole(member.getRole(), ascRoles) : null;
+
+                    List<String> filteredLore = buildFilteredVariantLore(variantLore, member, roleName, promo, demo, canKick);
                     inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(variantMat, Material.PLAYER_HEAD))
-                            .name(ColorUtils.replacePlaceholders(variantName, "%player%", member.getUsername(), "%role%", roleName))
-                            .lore(replaceLore(variantLore,
-                                    "%player%", member.getUsername(),
-                                    "%role%", roleName,
-                                    "%promote_role%", promoLabel,
-                                    "%demote_role%", demoLabel))
+                            .name(applyText(variantName, "%player%", member.getUsername(), "%role%", roleName))
+                            .lore(filteredLore)
                             .skullOwner(member.getUuid())
                             .hideFlags()
                             .build());
                 } else {
                     inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(normalMat, Material.PLAYER_HEAD))
-                            .name(ColorUtils.replacePlaceholders(normalName, "%player%", member.getUsername(), "%role%", roleName))
+                            .name(applyText(normalName, "%player%", member.getUsername(), "%role%", roleName))
                             .skullOwner(member.getUuid())
                             .hideFlags()
                             .build());
                 }
-            } else if (idx < maxNonOwner && canManage) {
+            } else if (idx < maxNonOwner && canManage && !adminMode) {
                 inviteSlots.put(slot, Boolean.TRUE);
                 inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(emptyMat, Material.GREEN_STAINED_GLASS_PANE))
-                        .name(emptyName)
+                        .name(applyText(emptyName))
                         .hideFlags()
                         .build());
             }
         }
+    }
+
+    private List<String> buildFilteredVariantLore(List<String> template, TeamMember member,
+                                                  String roleName, Role promo, Role demo, boolean canKick) {
+        List<String> out = new ArrayList<>();
+        for (String line : template) {
+            if (line.contains("%promote_role%") && promo == null) continue;
+            if (line.contains("%demote_role%") && demo == null) continue;
+            if (!canKick && line.toLowerCase().contains("kick")) continue;
+            String resolved = applyText(line,
+                    "%player%", member.getUsername(),
+                    "%role%", roleName,
+                    "%promote_role%", promo != null ? promo.getName() : "",
+                    "%demote_role%", demo != null ? demo.getName() : "");
+            boolean isSpacer = ColorUtils.stripColor(resolved).trim().isEmpty();
+            if (isSpacer && (out.isEmpty() || ColorUtils.stripColor(out.get(out.size() - 1)).trim().isEmpty())) {
+                continue;
+            }
+            out.add(resolved);
+        }
+        while (!out.isEmpty() && ColorUtils.stripColor(out.get(out.size() - 1)).trim().isEmpty()) {
+            out.remove(out.size() - 1);
+        }
+        return out;
     }
 
     @Override
@@ -140,16 +177,18 @@ public final class MembersGui extends AbstractMenu {
         int slot = event.getRawSlot();
         MenuLayout.MenuItemDef def = itemDefAt(slot);
         if (def != null) {
+            if (isPrevPageItem(def) && page <= 0) return;
+            if (isNextPageItem(def) && page + 1 >= maxPages) return;
             String action = def.resolveAction(event.getClick());
             if (action == null) return;
             playClick();
             switch (action) {
-                case "go_back" -> guiManager.openTeamMenu(viewer);
+                case "go_back" -> guiManager.openTeamMenu(viewer, team, adminMode, true);
                 case "to_next_page" -> {
-                    if (page + 1 < maxPages) guiManager.openMembersMenu(viewer, page + 1);
+                    if (page + 1 < maxPages) guiManager.openMembersMenu(viewer, team, page + 1, adminMode, false);
                 }
                 case "to_previous_page" -> {
-                    if (page > 0) guiManager.openMembersMenu(viewer, page - 1);
+                    if (page > 0) guiManager.openMembersMenu(viewer, team, page - 1, adminMode, false);
                 }
                 default -> {}
             }
@@ -157,10 +196,17 @@ public final class MembersGui extends AbstractMenu {
         }
 
         if (inviteSlots.containsKey(slot)) {
+            String requiredClick = layout.getStringValue("empty-slot-click-type", "left-click");
+            String action = layout.getStringValue("empty-slot-action", "invite_player");
+            if (!MenuLayout.matchesClickType(requiredClick, event.getClick())) {
+                return;
+            }
             playClick();
-            viewer.closeInventory();
-            guiManager.getLanguage().send(viewer, "info-invite-player");
-            guiManager.getChatInput().awaitInput(viewer, targetName -> guiManager.getTeamManager().invitePlayer(viewer, targetName));
+            if ("invite_player".equalsIgnoreCase(action)) {
+                viewer.closeInventory();
+                guiManager.getLanguage().send(viewer, "info-invite-player");
+                guiManager.getChatInput().awaitInput(viewer, targetName -> guiManager.getTeamManager().invitePlayer(viewer, targetName));
+            }
             return;
         }
 
@@ -169,19 +215,22 @@ public final class MembersGui extends AbstractMenu {
             return;
         }
         ClickType click = event.getClick();
-        playClick();
         if (click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT) {
+            playClick();
             String reason = guiManager.getConfirmReason("kick-reason", "Kick %player%", "%player%", target.getUsername());
             guiManager.openConfirmMenu(viewer, reason, () -> {
-                guiManager.getTeamManager().kickMember(viewer, team, target);
-                guiManager.openMembersMenu(viewer, page);
-            }, () -> guiManager.openMembersMenu(viewer, page));
+                guiManager.getTeamManager().kickMember(viewer, team, target, adminMode);
+                guiManager.openMembersMenu(viewer, team, page, adminMode, false);
+                guiManager.refreshTeamMembersGuis(team.getTeamUuid());
+            }, () -> guiManager.openMembersMenu(viewer, team, page, adminMode, false));
         } else if (click == ClickType.LEFT) {
-            guiManager.getTeamManager().promoteMember(viewer, team, target);
-            guiManager.openMembersMenu(viewer, page);
+            playClick();
+            guiManager.getTeamManager().promoteMember(viewer, team, target, adminMode);
+            guiManager.refreshTeamMembersGuis(team.getTeamUuid());
         } else if (click == ClickType.RIGHT) {
-            guiManager.getTeamManager().demoteMember(viewer, team, target);
-            guiManager.openMembersMenu(viewer, page);
+            playClick();
+            guiManager.getTeamManager().demoteMember(viewer, team, target, adminMode);
+            guiManager.refreshTeamMembersGuis(team.getTeamUuid());
         }
     }
 }

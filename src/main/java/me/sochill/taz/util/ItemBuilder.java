@@ -1,9 +1,13 @@
 package me.sochill.taz.util;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -14,7 +18,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Clean ItemStack builder using Adventure components and safe Material resolution.
+ * Clean ItemStack builder using Adventure components, safe Material resolution,
+ * full ItemFlag hiding, and Paper-native skull texture/owner support.
  */
 public final class ItemBuilder {
 
@@ -66,7 +71,7 @@ public final class ItemBuilder {
 
     public ItemBuilder glow(boolean glow) {
         if (meta != null && glow) {
-            Enchantment ench = Enchantment.getByKey(org.bukkit.NamespacedKey.minecraft("unbreaking"));
+            Enchantment ench = Enchantment.getByKey(NamespacedKey.minecraft("unbreaking"));
             if (ench != null) {
                 meta.addEnchant(ench, 1, true);
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
@@ -77,7 +82,7 @@ public final class ItemBuilder {
 
     public ItemBuilder hideFlags() {
         if (meta != null) {
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_POTION_EFFECTS);
+            meta.addItemFlags(ItemFlag.values());
         }
         return this;
     }
@@ -93,6 +98,31 @@ public final class ItemBuilder {
     public ItemBuilder skullOwner(OfflinePlayer offlinePlayer) {
         if (meta instanceof SkullMeta skullMeta && offlinePlayer != null) {
             skullMeta.setOwningPlayer(offlinePlayer);
+        }
+        return this;
+    }
+
+    @SuppressWarnings("deprecation")
+    public ItemBuilder skullOwnerName(String name) {
+        if (meta instanceof SkullMeta skullMeta && name != null && !name.isBlank()) {
+            Player online = Bukkit.getPlayerExact(name);
+            if (online != null) {
+                skullMeta.setOwningPlayer(online);
+            } else {
+                skullMeta.setOwningPlayer(Bukkit.getOfflinePlayer(name));
+            }
+        }
+        return this;
+    }
+
+    public ItemBuilder skullTexture(String base64) {
+        if (meta instanceof SkullMeta skullMeta && base64 != null && !base64.isBlank()) {
+            try {
+                PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID());
+                profile.setProperty(new ProfileProperty("textures", base64.trim()));
+                skullMeta.setPlayerProfile(profile);
+            } catch (Throwable ignored) {
+            }
         }
         return this;
     }

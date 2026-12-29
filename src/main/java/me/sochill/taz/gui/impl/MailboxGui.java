@@ -23,7 +23,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Paginated mailbox displaying incoming team and ally invites (menu/mailbox-gui.yml).
+ * Paginated mailbox displaying incoming team and ally invites (menu/mailbox-gui.yml)
+ * with pagination blanking and silent refresh.
  */
 public final class MailboxGui extends AbstractMenu {
 
@@ -57,7 +58,7 @@ public final class MailboxGui extends AbstractMenu {
     @Override
     protected void populate(Inventory inv, MenuLayout.Grid grid) {
         slotToInvite.clear();
-        renderStaticItems(inv, grid);
+        renderStaticItemsPaginated(inv, grid, page, maxPages);
 
         String teamTitle = layout.getStringValue("team-invite-title", "&b%player% Invited You");
         String teamMat = layout.getStringValue("team-invite-material", "PLAYER_HEAD");
@@ -79,14 +80,14 @@ public final class MailboxGui extends AbstractMenu {
             String[] ph = {"%player%", invite.senderName(), "%team%", invite.senderTeamTag(), "%date%", date};
             if (invite.allyInvite()) {
                 inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(allyMat, Material.PLAYER_HEAD))
-                        .name(ColorUtils.replacePlaceholders(allyTitle, ph))
+                        .name(applyText(allyTitle, ph))
                         .lore(replaceLore(allyLore, ph))
                         .skullOwner(invite.senderUuid())
                         .hideFlags()
                         .build());
             } else {
                 inv.setItem(slot, new ItemBuilder(ItemBuilder.resolveMaterial(teamMat, Material.PLAYER_HEAD))
-                        .name(ColorUtils.replacePlaceholders(teamTitle, ph))
+                        .name(applyText(teamTitle, ph))
                         .lore(replaceLore(teamLore, ph))
                         .skullOwner(invite.senderUuid())
                         .hideFlags()
@@ -100,16 +101,18 @@ public final class MailboxGui extends AbstractMenu {
         int slot = event.getRawSlot();
         MenuLayout.MenuItemDef def = itemDefAt(slot);
         if (def != null) {
+            if (isPrevPageItem(def) && page <= 0) return;
+            if (isNextPageItem(def) && page + 1 >= maxPages) return;
             String action = def.resolveAction(event.getClick());
             if (action == null) return;
             playClick();
             switch (action) {
                 case "go_back" -> guiManager.openTeamMenu(viewer);
                 case "to_next_page" -> {
-                    if (page + 1 < maxPages) guiManager.openMailboxMenu(viewer, page + 1);
+                    if (page + 1 < maxPages) guiManager.openMailboxMenu(viewer, page + 1, false);
                 }
                 case "to_previous_page" -> {
-                    if (page > 0) guiManager.openMailboxMenu(viewer, page - 1);
+                    if (page > 0) guiManager.openMailboxMenu(viewer, page - 1, false);
                 }
                 default -> {}
             }
@@ -118,26 +121,27 @@ public final class MailboxGui extends AbstractMenu {
 
         InviteEntry invite = slotToInvite.get(slot);
         if (invite == null) return;
-        playClick();
         ClickType click = event.getClick();
         if (click == ClickType.LEFT) {
+            playClick();
             if (invite.allyInvite()) {
                 guiManager.getTeamManager().acceptAllyInvite(viewer, invite);
-                guiManager.openMailboxMenu(viewer, page);
+                guiManager.openMailboxMenu(viewer, page, false);
             } else {
                 if (guiManager.getTeamManager().acceptTeamInvite(viewer, invite)) {
                     guiManager.openTeamMenu(viewer);
                 } else {
-                    guiManager.openMailboxMenu(viewer, page);
+                    guiManager.openMailboxMenu(viewer, page, false);
                 }
             }
         } else if (click == ClickType.RIGHT) {
+            playClick();
             if (invite.allyInvite()) {
                 guiManager.getTeamManager().denyAllyInvite(viewer, invite);
             } else {
                 guiManager.getTeamManager().denyTeamInvite(viewer, invite);
             }
-            guiManager.openMailboxMenu(viewer, page);
+            guiManager.openMailboxMenu(viewer, page, false);
         }
     }
 }

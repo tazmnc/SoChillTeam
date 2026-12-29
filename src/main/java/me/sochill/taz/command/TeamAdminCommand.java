@@ -3,6 +3,7 @@ package me.sochill.taz.command;
 import me.sochill.taz.config.LanguageConfig;
 import me.sochill.taz.config.SettingsConfig;
 import me.sochill.taz.config.SoundConfig;
+import me.sochill.taz.gui.GuiManager;
 import me.sochill.taz.model.Team;
 import me.sochill.taz.service.TeamManager;
 import me.sochill.taz.util.NumberUtils;
@@ -28,12 +29,15 @@ public final class TeamAdminCommand implements TabExecutor {
     private static final List<String> SUBCOMMANDS = List.of("help", "delete", "remove", "inspect", "check", "unally", "enderchest", "ec", "spy");
 
     private final TeamManager teamManager;
+    private final GuiManager guiManager;
     private final SettingsConfig settings;
     private final LanguageConfig language;
     private final SoundConfig sounds;
 
-    public TeamAdminCommand(TeamManager teamManager, SettingsConfig settings, LanguageConfig language, SoundConfig sounds) {
+    public TeamAdminCommand(TeamManager teamManager, GuiManager guiManager, SettingsConfig settings,
+                            LanguageConfig language, SoundConfig sounds) {
         this.teamManager = teamManager;
+        this.guiManager = guiManager;
         this.settings = settings;
         this.language = language;
         this.sounds = sounds;
@@ -83,13 +87,17 @@ public final class TeamAdminCommand implements TabExecutor {
                     return true;
                 }
                 Team team = opt.get();
-                language.send(sender, "info-team-inspect",
-                        "%team_tag%", team.getTag(),
-                        "%team_score%", NumberUtils.formatPlain(team.getScore()),
-                        "%team_bank%", settings.formatMoney(team.getBankBalance()),
-                        "%team_kills%", String.valueOf(teamManager.getTotalKills(team)),
-                        "%team_deaths%", String.valueOf(teamManager.getTotalDeaths(team)),
-                        "%team_members%", String.valueOf(team.getMembers().size()));
+                if (sender instanceof Player admin) {
+                    guiManager.openAdminInspectMenu(admin, team);
+                } else {
+                    language.send(sender, "info-team-inspect",
+                            "%team_tag%", team.getTag(),
+                            "%team_score%", NumberUtils.formatPlain(team.getScore()),
+                            "%team_bank%", settings.formatMoney(team.getBankBalance()),
+                            "%team_kills%", String.valueOf(teamManager.getTotalKills(team)),
+                            "%team_deaths%", String.valueOf(teamManager.getTotalDeaths(team)),
+                            "%team_members%", String.valueOf(team.getMembers().size()));
+                }
             }
             case "check" -> {
                 if (args.length < 2) {
@@ -123,7 +131,7 @@ public final class TeamAdminCommand implements TabExecutor {
                     language.send(sender, "error-teams-not-allied");
                     return true;
                 }
-                teamManager.removeAlly(null, t1.get(), t2.get());
+                teamManager.removeAlly(null, t1.get(), t2.get(), true);
                 language.send(sender, "info-unally-success");
                 if (sender instanceof Player p) sounds.play(p, "success-admin");
             }

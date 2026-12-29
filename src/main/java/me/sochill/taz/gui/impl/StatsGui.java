@@ -11,7 +11,7 @@ import org.bukkit.inventory.Inventory;
 import java.util.Set;
 
 /**
- * Team statistics category selector GUI (menu/stats-gui.yml).
+ * Team statistics category selector GUI (menu/stats-gui.yml) with admin inspect mode.
  */
 public final class StatsGui extends AbstractMenu {
 
@@ -20,10 +20,12 @@ public final class StatsGui extends AbstractMenu {
     );
 
     private final Team team;
+    private final boolean adminMode;
 
-    public StatsGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team) {
+    public StatsGui(GuiManager guiManager, MenuLayout layout, Player viewer, Team team, boolean adminMode) {
         super(guiManager, layout, viewer);
         this.team = team;
+        this.adminMode = adminMode;
     }
 
     @Override
@@ -39,9 +41,9 @@ public final class StatsGui extends AbstractMenu {
         if (action == null) return;
         playClick();
         if ("go_back".equals(action)) {
-            guiManager.openTeamMenu(viewer);
+            guiManager.openTeamMenu(viewer, team, adminMode, true);
         } else if (VALID_CATEGORIES.contains(action)) {
-            guiManager.openPlayerStatsMenu(viewer, action, 0);
+            guiManager.openPlayerStatsMenu(viewer, team, action, 0, adminMode, true);
         }
     }
 }

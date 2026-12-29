@@ -787,10 +787,14 @@ public final class TeamManager {
     }
 
     public boolean removeAlly(Player actor, Team myTeam, Team allyTeam) {
+        return removeAlly(actor, myTeam, allyTeam, false);
+    }
+
+    public boolean removeAlly(Player actor, Team myTeam, Team allyTeam, boolean adminBypass) {
         if (myTeam == null || allyTeam == null) {
             return false;
         }
-        if (actor != null) {
+        if (actor != null && !adminBypass) {
             TeamMember member = myTeam.getMember(actor.getUniqueId());
             if (member == null || !member.hasPermission(RolePermission.MANAGE_ALLIANCE)) {
                 language.send(actor, "error-not-allowed");
@@ -818,13 +822,23 @@ public final class TeamManager {
     }
 
     public boolean promoteMember(Player actor, Team team, TeamMember target) {
-        TeamMember actorMember = team.getMember(actor.getUniqueId());
-        if (target.getUuid().equals(actor.getUniqueId())) {
-            language.send(actor, "error-no-self-promoting");
-            sounds.play(actor, "error");
-            return false;
-        }
-        if (actorMember == null || !actorMember.canPromote(target, settings.getAscendingRoles())) {
+        return promoteMember(actor, team, target, false);
+    }
+
+    public boolean promoteMember(Player actor, Team team, TeamMember target, boolean adminBypass) {
+        if (!adminBypass) {
+            TeamMember actorMember = team.getMember(actor.getUniqueId());
+            if (target.getUuid().equals(actor.getUniqueId())) {
+                language.send(actor, "error-no-self-promoting");
+                sounds.play(actor, "error");
+                return false;
+            }
+            if (actorMember == null || !actorMember.canPromote(target, settings.getAscendingRoles())) {
+                language.send(actor, "error-cant-promote");
+                sounds.play(actor, "error");
+                return false;
+            }
+        } else if (target.getRole() != null && target.getRole().isLeader()) {
             language.send(actor, "error-cant-promote");
             sounds.play(actor, "error");
             return false;
@@ -850,13 +864,23 @@ public final class TeamManager {
     }
 
     public boolean demoteMember(Player actor, Team team, TeamMember target) {
-        TeamMember actorMember = team.getMember(actor.getUniqueId());
-        if (target.getUuid().equals(actor.getUniqueId())) {
-            language.send(actor, "error-no-self-demoting");
-            sounds.play(actor, "error");
-            return false;
-        }
-        if (actorMember == null || !actorMember.canDemote(target, settings.getAscendingRoles())) {
+        return demoteMember(actor, team, target, false);
+    }
+
+    public boolean demoteMember(Player actor, Team team, TeamMember target, boolean adminBypass) {
+        if (!adminBypass) {
+            TeamMember actorMember = team.getMember(actor.getUniqueId());
+            if (target.getUuid().equals(actor.getUniqueId())) {
+                language.send(actor, "error-no-self-demoting");
+                sounds.play(actor, "error");
+                return false;
+            }
+            if (actorMember == null || !actorMember.canDemote(target, settings.getAscendingRoles())) {
+                language.send(actor, "error-cant-demote");
+                sounds.play(actor, "error");
+                return false;
+            }
+        } else if (target.getRole() != null && target.getRole().isLeader()) {
             language.send(actor, "error-cant-demote");
             sounds.play(actor, "error");
             return false;
@@ -882,13 +906,23 @@ public final class TeamManager {
     }
 
     public boolean kickMember(Player actor, Team team, TeamMember target) {
-        TeamMember actorMember = team.getMember(actor.getUniqueId());
-        if (target.getUuid().equals(actor.getUniqueId())) {
-            language.send(actor, "error-no-self-kicking");
-            sounds.play(actor, "error");
-            return false;
-        }
-        if (actorMember == null || !actorMember.canKick(target)) {
+        return kickMember(actor, team, target, false);
+    }
+
+    public boolean kickMember(Player actor, Team team, TeamMember target, boolean adminBypass) {
+        if (!adminBypass) {
+            TeamMember actorMember = team.getMember(actor.getUniqueId());
+            if (target.getUuid().equals(actor.getUniqueId())) {
+                language.send(actor, "error-no-self-kicking");
+                sounds.play(actor, "error");
+                return false;
+            }
+            if (actorMember == null || !actorMember.canKick(target)) {
+                language.send(actor, "error-cant-kick");
+                sounds.play(actor, "error");
+                return false;
+            }
+        } else if (target.getRole() != null && target.getRole().isLeader()) {
             language.send(actor, "error-cant-kick");
             sounds.play(actor, "error");
             return false;
@@ -919,34 +953,41 @@ public final class TeamManager {
     }
 
     public boolean setHome(Player player, Team team, String name, Location loc) {
+        return setHome(player, team, name, loc, false);
+    }
+
+    public boolean setHome(Player player, Team team, String name, Location loc, boolean adminBypass) {
         if (!settings.isEnableHome()) {
             language.send(player, "error-feature-disabled");
             sounds.play(player, "error");
             return false;
         }
-        TeamMember member = team.getMember(player.getUniqueId());
-        if (member == null || !member.hasPermission(RolePermission.SET_HOME)) {
-            language.send(player, "error-not-allowed");
-            sounds.play(player, "error");
-            return false;
-        }
-        if (team.getMembers().size() < settings.getHomeMinMembers()) {
-            language.send(player, "error-not-enough-members", "%min%", String.valueOf(settings.getHomeMinMembers()));
-            sounds.play(player, "error");
-            return false;
+        if (!adminBypass) {
+            TeamMember member = team.getMember(player.getUniqueId());
+            if (member == null || !member.hasPermission(RolePermission.SET_HOME)) {
+                language.send(player, "error-not-allowed");
+                sounds.play(player, "error");
+                return false;
+            }
+            if (team.getMembers().size() < settings.getHomeMinMembers()) {
+                language.send(player, "error-not-enough-members", "%min%", String.valueOf(settings.getHomeMinMembers()));
+                sounds.play(player, "error");
+                return false;
+            }
         }
         if (name == null || name.isBlank() || name.length() > 16 || !HOME_NAME_PATTERN.matcher(name).matches()) {
             language.send(player, "error-home-name-invalid", "%max%", "16");
             sounds.play(player, "error");
             return false;
         }
-        if (settings.isHomeMaxYEnabled() && loc.getY() > settings.getHomeMaxYLevel()) {
+        if (!adminBypass && settings.isHomeMaxYEnabled() && loc.getY() > settings.getHomeMaxYLevel()) {
             language.send(player, "error-home-too-high");
             sounds.play(player, "error");
             return false;
         }
-        int maxHomes = Math.max(team.getMaxHomes(), getMaxHomes(player));
-        if (team.getHome(name) == null && team.getHomes().size() >= maxHomes) {
+        Player ownerOnline = Bukkit.getPlayer(team.getOwnerUuid());
+        int maxHomes = Math.max(team.getMaxHomes(), getMaxHomes(ownerOnline != null ? ownerOnline : player));
+        if (!adminBypass && team.getHome(name) == null && team.getHomes().size() >= maxHomes) {
             language.send(player, "error-home-limit", "%max%", String.valueOf(maxHomes));
             sounds.play(player, "error");
             return false;
@@ -959,11 +1000,17 @@ public final class TeamManager {
     }
 
     public boolean deleteHome(Player player, Team team, String name) {
-        TeamMember member = team.getMember(player.getUniqueId());
-        if (member == null || !member.hasPermission(RolePermission.SET_HOME)) {
-            language.send(player, "error-not-allowed");
-            sounds.play(player, "error");
-            return false;
+        return deleteHome(player, team, name, false);
+    }
+
+    public boolean deleteHome(Player player, Team team, String name, boolean adminBypass) {
+        if (!adminBypass) {
+            TeamMember member = team.getMember(player.getUniqueId());
+            if (member == null || !member.hasPermission(RolePermission.SET_HOME)) {
+                language.send(player, "error-not-allowed");
+                sounds.play(player, "error");
+                return false;
+            }
         }
         if (team.removeHome(name) == null) {
             language.send(player, "error-home-not-found", "%home%", name);
@@ -976,7 +1023,10 @@ public final class TeamManager {
         return true;
     }
 
-    public boolean changeTag(Player player, Team team, String newTag) {
+    public boolean canStartTagChange(Player player, Team team, boolean adminBypass) {
+        if (adminBypass) {
+            return true;
+        }
         if (!team.isOwner(player.getUniqueId())) {
             language.send(player, "error-not-owner");
             sounds.play(player, "error");
@@ -988,10 +1038,28 @@ public final class TeamManager {
             sounds.play(player, "error");
             return false;
         }
+        if (settings.isTagChangeRequiresPayment() && !settings.isDisableEconomy() && vault.isAvailable()) {
+            if (!vault.has(player, settings.getTagChangePaymentAmount())) {
+                language.send(player, "error-not-enough-money");
+                sounds.play(player, "error");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean changeTag(Player player, Team team, String newTag) {
+        return changeTag(player, team, newTag, false);
+    }
+
+    public boolean changeTag(Player player, Team team, String newTag, boolean adminBypass) {
+        if (!canStartTagChange(player, team, adminBypass)) {
+            return false;
+        }
         if (!validateTag(player, newTag, team.getTag())) {
             return false;
         }
-        if (settings.isTagChangeRequiresPayment() && !settings.isDisableEconomy() && vault.isAvailable()) {
+        if (!adminBypass && settings.isTagChangeRequiresPayment() && !settings.isDisableEconomy() && vault.isAvailable()) {
             if (!vault.withdraw(player, settings.getTagChangePaymentAmount())) {
                 language.send(player, "error-not-enough-money");
                 sounds.play(player, "error");
@@ -1000,7 +1068,9 @@ public final class TeamManager {
         }
         teamIdByTagLower.remove(team.getTag().toLowerCase(Locale.ROOT));
         team.setTag(newTag);
-        team.setLastTagChangeMillis(System.currentTimeMillis());
+        if (!adminBypass) {
+            team.setLastTagChangeMillis(System.currentTimeMillis());
+        }
         teamIdByTagLower.put(newTag.toLowerCase(Locale.ROOT), team.getTeamUuid());
         saveTeamAsync(team);
         language.send(player, "info-team-tag-changed", "%tag%", newTag);
@@ -1009,12 +1079,16 @@ public final class TeamManager {
     }
 
     public boolean changeColor(Player player, Team team, TeamColor color) {
-        if (!team.isOwner(player.getUniqueId()) && !player.hasPermission("sochillteam.admin")) {
+        return changeColor(player, team, color, false);
+    }
+
+    public boolean changeColor(Player player, Team team, TeamColor color, boolean adminBypass) {
+        if (!adminBypass && !team.isOwner(player.getUniqueId()) && !player.hasPermission("sochillteam.admin")) {
             language.send(player, "error-not-owner");
             sounds.play(player, "error");
             return false;
         }
-        if (color.requiresPermission() && !player.hasPermission(color.permission())) {
+        if (!adminBypass && color.requiresPermission() && !player.hasPermission(color.permission())) {
             language.send(player, "error-color-no-permission");
             sounds.play(player, "error");
             return false;
@@ -1027,11 +1101,17 @@ public final class TeamManager {
     }
 
     public boolean toggleFriendlyFire(Player player, Team team) {
-        TeamMember member = team.getMember(player.getUniqueId());
-        if (member == null || !member.hasPermission(RolePermission.SWITCH_FRIENDLY_FIRE)) {
-            language.send(player, "error-not-allowed");
-            sounds.play(player, "error");
-            return false;
+        return toggleFriendlyFire(player, team, false);
+    }
+
+    public boolean toggleFriendlyFire(Player player, Team team, boolean adminBypass) {
+        if (!adminBypass) {
+            TeamMember member = team.getMember(player.getUniqueId());
+            if (member == null || !member.hasPermission(RolePermission.SWITCH_FRIENDLY_FIRE)) {
+                language.send(player, "error-not-allowed");
+                sounds.play(player, "error");
+                return false;
+            }
         }
         boolean next = !team.isFriendlyFireEnabled();
         team.setFriendlyFireEnabled(next);
@@ -1042,6 +1122,10 @@ public final class TeamManager {
     }
 
     public boolean depositBank(Player player, Team team, double amount) {
+        return depositBank(player, team, amount, false);
+    }
+
+    public boolean depositBank(Player player, Team team, double amount, boolean adminBypass) {
         if (!settings.isEnableBank()) {
             language.send(player, "error-feature-disabled");
             sounds.play(player, "error");
@@ -1052,16 +1136,18 @@ public final class TeamManager {
             sounds.play(player, "error");
             return false;
         }
-        TeamMember member = team.getMember(player.getUniqueId());
-        if (member == null || !member.hasPermission(RolePermission.ACCESS_BANK)) {
-            language.send(player, "error-not-allowed");
-            sounds.play(player, "error");
-            return false;
-        }
-        if (team.getMembers().size() < settings.getBankMinMembers()) {
-            language.send(player, "error-not-enough-members", "%min%", String.valueOf(settings.getBankMinMembers()));
-            sounds.play(player, "error");
-            return false;
+        if (!adminBypass) {
+            TeamMember member = team.getMember(player.getUniqueId());
+            if (member == null || !member.hasPermission(RolePermission.ACCESS_BANK)) {
+                language.send(player, "error-not-allowed");
+                sounds.play(player, "error");
+                return false;
+            }
+            if (team.getMembers().size() < settings.getBankMinMembers()) {
+                language.send(player, "error-not-enough-members", "%min%", String.valueOf(settings.getBankMinMembers()));
+                sounds.play(player, "error");
+                return false;
+            }
         }
         if (team.getBankBalance() + amount > settings.getTeamBankLimit()) {
             language.send(player, "error-bank-limit-reached");
@@ -1081,6 +1167,10 @@ public final class TeamManager {
     }
 
     public boolean withdrawBank(Player player, Team team, double amount) {
+        return withdrawBank(player, team, amount, false);
+    }
+
+    public boolean withdrawBank(Player player, Team team, double amount, boolean adminBypass) {
         if (!settings.isEnableBank()) {
             language.send(player, "error-feature-disabled");
             sounds.play(player, "error");
@@ -1091,16 +1181,18 @@ public final class TeamManager {
             sounds.play(player, "error");
             return false;
         }
-        TeamMember member = team.getMember(player.getUniqueId());
-        if (member == null || !member.hasPermission(RolePermission.ACCESS_BANK)) {
-            language.send(player, "error-not-allowed");
-            sounds.play(player, "error");
-            return false;
-        }
-        if (team.getMembers().size() < settings.getBankMinMembers()) {
-            language.send(player, "error-not-enough-members", "%min%", String.valueOf(settings.getBankMinMembers()));
-            sounds.play(player, "error");
-            return false;
+        if (!adminBypass) {
+            TeamMember member = team.getMember(player.getUniqueId());
+            if (member == null || !member.hasPermission(RolePermission.ACCESS_BANK)) {
+                language.send(player, "error-not-allowed");
+                sounds.play(player, "error");
+                return false;
+            }
+            if (team.getMembers().size() < settings.getBankMinMembers()) {
+                language.send(player, "error-not-enough-members", "%min%", String.valueOf(settings.getBankMinMembers()));
+                sounds.play(player, "error");
+                return false;
+            }
         }
         if (!team.withdraw(amount)) {
             language.send(player, "error-bank-not-enough-money");

@@ -1,0 +1,56 @@
+inventory:
+  title: '&b✹ &7Team Leaderboard &8(%page%/%max%)'
+  disposition:
+    - '---------'
+    - '-*******-'
+    - '-*******-'
+    - '-*******-'
+    - '-*******-'
+    - 'p---c---n'
+  rows: 6
+settings:
+  max-loaded-elements: 32
+items:
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  team:
+    name: '&e%rank% &7- &e&l%team_tag%'
+    lore:
+      - '&7'
+      - '&a🔥 Score: &7%team_score%&7'
+      - '&a'
+      - '&6✹ &eTag: &e%team_tag%'
+      - '&2💲 &aBank: &7%team_bank%$&7'
+      - '&5⚔ &dKills: &7%team_kills%'
+      - '&4✝ &cDeaths: &7%team_deaths%'
+      - '&9👪 &bMembers: &7%team_members%'
+    material: PLAYER_HEAD
+    symbol: "l"
+  next-page:
+    name: '&7NEXT PAGE'
+    lore:
+      - '&7Click on this item to'
+      - '&7navigate to the next page.'
+    material: PAPER
+    actions:
+      left-click: next
+    symbol: "n"
+  previous-page:
+    name: '&7PREVIOUS PAGE'
+    lore:
+      - '&7Click on this item to'
+      - '&7navigate to the previous page.'
+    material: PAPER
+    actions:
+      left-click: previous
+    symbol: "p"
+  back:
+    name: '&eGO BACK'
+    lore:
+      - '&7Click here to go back.'
+    material: SPECTRAL_ARROW
+    actions:
+      left-click: go_back
+    symbol: "c"

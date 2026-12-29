@@ -1,0 +1,104 @@
+inventory:
+  title: '&b✹ &7Main Menu'
+  disposition:
+    - '----c----'
+    - -ishtmba-
+    - '----x----'
+  disposition-alternative:
+    - '*'
+    - '---i-c---'
+    - '*'
+values:
+  leave-team-material: "DARK_OAK_DOOR"
+  create-team-material: "GREEN_BED"
+  leave-team-title: '&e&lLEAVE TEAM'
+  create-team-title: '&e&lCREATE TEAM'
+  leave-team-lore:
+    - '&7Click on this item to'
+    - "&7leave your team."
+  create-team-lore:
+    - '&7Click on this item to'
+    - "&7create a new team."
+items:
+  team-settings:
+    name: '&e&lTEAM SETTINGS'
+    lore:
+    - '&7Click on this item to'
+    - '&7open settings menu.'
+    material: COMMAND_BLOCK_MINECART
+    actions:
+      left-click: open_settings
+    symbol: "x"
+  create-team:
+    name: '%title%'
+    material: GREEN_BED
+    actions:
+      left-click: create_or_leave_team
+    symbol: "c"
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  members:
+    name: '&e&lMEMBERS'
+    lore:
+    - '&7Click on this item to'
+    - '&7list all the members.'
+    material: GREEN_BANNER
+    actions:
+      left-click: show_members
+    symbol: "m"
+  team-enderchest:
+    name: '&e&lTEAM ENDERCHEST'
+    lore:
+    - '&7Click on this item to'
+    - '&7access the team chest.'
+    material: ENDER_CHEST
+    actions:
+      left-click: show_team_enderchest
+    symbol: "t"
+  team-home:
+    name: '&e&lTEAM HOME'
+    lore:
+    - '&7Click on this item to'
+    - '&7teleport your team home.'
+    material: RED_BED
+    actions:
+      left-click: open_home_menu
+    symbol: "h"
+  invites:
+    name: '&e&lINVITES'
+    lore:
+    - '&7Click on this item to view'
+    - '&7the invites you receive.'
+    material: CHEST
+    actions:
+      left-click: show_invites
+    symbol: "i"
+  bank:
+    name: '&e&lTEAM BANK'
+    lore:
+    - '&7Click on this item to'
+    - '&7open the bank.'
+    material: GOLD_INGOT
+    actions:
+      left-click: open_team_bank
+    symbol: "b"
+  stats:
+    name: '&e&lTEAM STATS'
+    lore:
+    - '&7Click on this item to'
+    - '&7view stats.'
+    material: CLOCK
+    actions:
+      left-click: show_stats
+    symbol: "s"
+  allies:
+    name: '&e&lTEAM ALLIES'
+    lore:
+    - '&7Click on this item to'
+    - '&7view allies.'
+    material: IRON_SWORD
+    actions:
+      left-click: show_allies
+    symbol: "a"

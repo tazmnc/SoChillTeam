@@ -1,0 +1,29 @@
+inventory:
+  title: '&b✹ &8Confirm: %reason%'
+  disposition:
+    - bbbbc
+
+values:
+  kick-reason: Kick %player%
+  create-reason: Create new team
+  set-tag-reason: 'Set tag: %tag%'
+  leave-reason: Quit your team
+  delete-ally: 'Break alliance?'
+  delete-home-reason: 'Delete home %home%'
+items:
+  confirm:
+    name: '&a&lCONFIRM'
+    lore:
+    - '&7Click to confirm the action.'
+    material: GREEN_WOOL
+    actions:
+      left-click: confirm
+    symbol: "c"
+  cancel:
+    name: '&c&lCANCEL'
+    lore:
+    - '&7Click here to go back.'
+    material: RED_WOOL
+    actions:
+      left-click: cancel
+    symbol: "b"

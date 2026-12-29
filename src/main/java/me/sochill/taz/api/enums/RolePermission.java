@@ -1,0 +1,11 @@
+package me.sochill.taz.api.enums;
+
+public enum RolePermission {
+    MANAGE_MEMBERS,
+    MANAGE_ALLIANCE,
+    ACCESS_BANK,
+    ACCESS_ENDERCHEST,
+    USE_HOME,
+    SET_HOME,
+    SWITCH_FRIENDLY_FIRE
+}

@@ -1,0 +1,52 @@
+inventory:
+  title: '&b✹ &7Mailbox %page%/%total%'
+  disposition:
+    - '*'
+    - '*'
+    - '*'
+    - p---b---n
+  rows: 4
+values:
+  team-invite-material: "PLAYER_HEAD"
+  ally-invite-title: '&b%player% Proposed Alliance'
+  team-invite-title: '&b%player% Invited You'
+  ally-invite-material: "PLAYER_HEAD"
+  team-invite-lore:
+    - '&8%date%'
+    - '&aLeft Click &7to accept the invite.'
+    - '&cRight Click &7to decline the invite.'
+  ally-invite-lore:
+    - '&8%date%'
+    - '&aLeft Click &7to accept the invite.'
+    - '&cRight Click &7to decline the invite.'
+items:
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  back:
+    name: '&eGO BACK'
+    lore:
+    - '&7Click here to go back.'
+    material: SPECTRAL_ARROW
+    actions:
+      left-click: go_back
+    symbol: "b"
+  next-page:
+    name: '&7NEXT PAGE'
+    lore:
+    - '&7Click on this item to'
+    - '&7navigate to the next page.'
+    material: PAPER
+    actions:
+      left-click: to_next_page
+    symbol: "n"
+  previous-page:
+    name: '&7PREVIOUS PAGE'
+    lore:
+    - '&7Click on this item to'
+    - '&7navigate to the previous page.'
+    material: PAPER
+    actions:
+      left-click: to_previous_page
+    symbol: "p"

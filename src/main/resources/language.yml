@@ -1,0 +1,491 @@
+# This file contains all messages used by SoChillTeam.
+# You can use legacy color codes ('&c') or hex codes ('&#ffe5e5' / '#ffe5e5').
+# display-type can be: CHAT, ACTIONBAR, BOTH, TITLE.
+
+info-max-ally:
+  text: '&cMax ally limit is %limit%.'
+  display-type: CHAT
+  enabled: true
+info-player-team:
+  text: "&a%player% is in the team '%team_tag%'."
+  display-type: CHAT
+  enabled: true
+info-unally-success:
+  text: '&aTeams are no longer allied.'
+  display-type: CHAT
+  enabled: true
+info-use-disband-command:
+  text: '&cUse /teamadmin delete <team> to delete the team.'
+  display-type: CHAT
+  enabled: true
+info-team-disbanded:
+  text: '&aYour team has been disbanded.'
+  display-type: CHAT
+  enabled: true
+info-got-ally-removed:
+  text: "&cYou got betrayed by '%team%'."
+  display-type: CHAT
+  enabled: true
+info-you-ally-removed:
+  text: "&cYou revoked your alliance with '%team%'."
+  display-type: CHAT
+  enabled: true
+info-team-tag-changed:
+  text: "&aYou successfully changed the team tag to '&7%tag%&a'."
+  display-type: CHAT
+  enabled: true
+info-team-color-changed:
+  text: '&aYour team color is now %color%%name%&a.'
+  display-type: CHAT
+  enabled: true
+info-chat-team-tag:
+  text: "&7Write your new team tag in chat. &8(max %max% characters, 'cancel' to cancel)"
+  display-type: CHAT
+  enabled: true
+info-chat-add-ally:
+  text: "&7Write the owner's name of the team you want to ally with. &8('cancel' to cancel)"
+  display-type: CHAT
+  enabled: true
+info-teleporting:
+  text: '&eTeleporting in %time%s ...'
+  display-type: CHAT
+  enabled: true
+info-already-teleporting:
+  text: '&cAlready teleporting...'
+  display-type: CHAT
+  enabled: true
+info-teleportation-cancel:
+  text: '&cTeleportation cancelled.'
+  display-type: CHAT
+  enabled: true
+info-teleported-home:
+  text: '&aTeleported to your home.'
+  display-type: CHAT
+  enabled: true
+info-set-home:
+  text: "&aYou've set the team home &e%home% &ato your current location."
+  display-type: CHAT
+  enabled: true
+info-home-deleted:
+  text: '&aDeleted the home &7%home%&a.'
+  display-type: CHAT
+  enabled: true
+info-chat-home-name:
+  text: "&7Write a name for this home in chat. &8(max %max% characters, 'cancel' to cancel)"
+  display-type: CHAT
+  enabled: true
+info-in-your-team:
+  text: '&cThis player is in your team.'
+  display-type: CHAT
+  enabled: true
+info-not-in-your-team:
+  text: '&cThis player is not in your team.'
+  display-type: CHAT
+  enabled: true
+info-invite-player:
+  text: "&7Write the name of the player you want to invite. &8('cancel' to cancel)"
+  display-type: CHAT
+  enabled: true
+info-cancelled:
+  text: '&cAction cancelled.'
+  display-type: CHAT
+  enabled: true
+info-kicked-him:
+  text: '&aYou kicked %player%.'
+  display-type: CHAT
+  enabled: true
+info-got-kicked:
+  text: '&cYou got kicked from your team.'
+  display-type: CHAT
+  enabled: true
+info-no-perm:
+  text: '&cNo permission to execute this command.'
+  display-type: CHAT
+  enabled: true
+info-left-team:
+  text: '&aYou left your team.'
+  display-type: CHAT
+  enabled: true
+info-create-team:
+  text: '&aYou created your team successfully!'
+  display-type: CHAT
+  enabled: true
+info-ally-invite-sent:
+  text: '&aYou sent an alliance invite to %player%!'
+  display-type: CHAT
+  enabled: true
+info-ally-invite-received:
+  text: '&aYou received an alliance invite from %player%!'
+  display-type: CHAT
+  enabled: true
+info-ally-accept-invite:
+  text: '&aYou accepted the alliance invite of %player%!'
+  display-type: CHAT
+  enabled: true
+info-ally-refuse-invite:
+  text: '&aYou refused the alliance invite of %player%!'
+  display-type: CHAT
+  enabled: true
+info-ally-invite-accepted:
+  text: '&a%player% accepted your alliance invite!'
+  display-type: CHAT
+  enabled: true
+info-ally-invite-refused:
+  text: '&c%player% refused your alliance invite.'
+  display-type: CHAT
+  enabled: true
+info-invite-sent:
+  text: '&aYou sent an invite to %player%!'
+  display-type: CHAT
+  enabled: true
+info-invite-received:
+  text: '&aYou received an invite from %player%!'
+  display-type: CHAT
+  enabled: true
+info-accept-invite:
+  text: '&aYou accepted the invite of %player%!'
+  display-type: CHAT
+  enabled: true
+info-refuse-invite:
+  text: '&aYou refused the invite of %player%!'
+  display-type: CHAT
+  enabled: true
+info-invite-accepted:
+  text: '&a%player% accepted your invite and joined your team!'
+  display-type: CHAT
+  enabled: true
+info-invite-refused:
+  text: '&c%player% refused your invite.'
+  display-type: CHAT
+  enabled: true
+info-you-promoted:
+  text: "&aYou've promoted %target% to &l%role%&a!"
+  display-type: CHAT
+  enabled: true
+info-you-demoted:
+  text: '&aYou demoted %target% to &l%role%&a!'
+  display-type: CHAT
+  enabled: true
+info-promoted:
+  text: "&aYou've been promoted to &l%role%&a!"
+  display-type: CHAT
+  enabled: true
+info-demoted:
+  text: "&cYou've been demoted to &l%role%&c!"
+  display-type: CHAT
+  enabled: true
+info-teammsg-toggled:
+  text: '&aTeam chat is toggled.'
+  display-type: CHAT
+  enabled: true
+info-teammsg-untoggled:
+  text: '&aTeam chat is untoggled.'
+  display-type: CHAT
+  enabled: true
+info-allymsg-toggled:
+  text: '&aAlly chat is toggled.'
+  display-type: CHAT
+  enabled: true
+info-allymsg-untoggled:
+  text: '&aAlly chat is untoggled.'
+  display-type: CHAT
+  enabled: true
+info-spy-toggled:
+  text: '&aSpy chat is toggled.'
+  display-type: CHAT
+  enabled: true
+info-spy-untoggled:
+  text: '&aSpy chat is untoggled.'
+  display-type: CHAT
+  enabled: true
+info-bank-deposit:
+  text: '&aYou deposited &e$%amount% &ainto your team bank.'
+  display-type: CHAT
+  enabled: true
+info-bank-withdraw:
+  text: '&aYou withdrew &e$%amount% &afrom your team bank.'
+  display-type: CHAT
+  enabled: true
+info-bank-explain:
+  text: '&eUse the green panes to deposit money and red panes to withdraw money from your team bank.'
+  display-type: CHAT
+  enabled: true
+info-friendly-fire-toggle:
+  text: '&eFriendly fire is now &f%state%&e.'
+  display-type: CHAT
+  enabled: true
+info-reloaded:
+  text: '&aSoChillTeam reloaded successfully!'
+  display-type: CHAT
+  enabled: true
+info-team-inspect:
+  text:
+    - '&6Info for team &e%team_tag%'
+    - '&a'
+    - '&a Score: &7%team_score%'
+    - '&6 Tag: &e%team_tag%'
+    - '&2 Bank: &7%team_bank%$'
+    - '&5 Kills: &7%team_kills%'
+    - '&4 Deaths: &7%team_deaths%'
+    - '&9 Members: &7%team_members%'
+  display-type: CHAT
+  enabled: true
+error-color-no-permission:
+  text: "&cYou don't have permission to use this color."
+  display-type: CHAT
+  enabled: true
+error-team-create-cooldown:
+  text: '&cYou are on cooldown for team creation! You have to wait %time% seconds.'
+  display-type: CHAT
+  enabled: true
+error-tag-change-cooldown:
+  text: '&cYou must wait %time% before changing your team tag again.'
+  display-type: CHAT
+  enabled: true
+error-invalid-command:
+  text: '&cInvalid command!'
+  display-type: CHAT
+  enabled: true
+error-team-not-found:
+  text: '&cTeam not found.'
+  display-type: CHAT
+  enabled: true
+error-teams-not-allied:
+  text: '&cTeams are not allied.'
+  display-type: CHAT
+  enabled: true
+error-no-allies:
+  text: "&cYou don't have any allies."
+  display-type: CHAT
+  enabled: true
+error-name-is-illegal:
+  text: '&cThe name you choose is not allowed.'
+  display-type: CHAT
+  enabled: true
+error-tag-is-illegal:
+  text: '&cThe tag you choose is not allowed.'
+  display-type: CHAT
+  enabled: true
+error-cant-disband:
+  text: "&cYou can't disband your team if the enderchest is not empty!"
+  display-type: CHAT
+  enabled: true
+error-member-limit:
+  text: '&cMember limit reached.'
+  display-type: CHAT
+  enabled: true
+error-already-in-your-team:
+  text: '&cThis player is already in your team.'
+  display-type: CHAT
+  enabled: true
+error-too-long:
+  text: '&cToo long.'
+  display-type: CHAT
+  enabled: true
+error-tag-already-exists:
+  text: '&cTag name already exists.'
+  display-type: CHAT
+  enabled: true
+error-invalid-characters:
+  text: '&cInvalid characters.'
+  display-type: CHAT
+  enabled: true
+error-invalid-player:
+  text: '&cInvalid player.'
+  display-type: CHAT
+  enabled: true
+error-no-self-invite:
+  text: "&cYou can't invite yourself!"
+  display-type: CHAT
+  enabled: true
+error-no-team:
+  text: "&cYou're not in a team."
+  display-type: CHAT
+  enabled: true
+error-target-no-team:
+  text: "&cTarget doesn't have a team."
+  display-type: CHAT
+  enabled: true
+error-no-home:
+  text: "&cYour team doesn't have a home."
+  display-type: CHAT
+  enabled: true
+error-home-not-found:
+  text: "&cThere's no home named &7%home%&c."
+  display-type: CHAT
+  enabled: true
+error-home-limit:
+  text: '&cYour team reached its home limit of &e%max%&c.'
+  display-type: CHAT
+  enabled: true
+error-home-name-invalid:
+  text: '&cInvalid home name. Use letters and numbers only (max %max% characters).'
+  display-type: CHAT
+  enabled: true
+error-home-too-high:
+  text: '&cThe home location is too high.'
+  display-type: CHAT
+  enabled: true
+error-not-owner:
+  text: "&cYou're not the owner of the team."
+  display-type: CHAT
+  enabled: true
+error-not-allowed:
+  text: "&cYou're not allowed to perform this action."
+  display-type: CHAT
+  enabled: true
+error-already-ally:
+  text: '&cYour teams are already in alliance.'
+  display-type: CHAT
+  enabled: true
+error-already-team:
+  text: "&cYou're already in a team."
+  display-type: CHAT
+  enabled: true
+error-no-such-invite:
+  text: '&cNo such invite has been found.'
+  display-type: CHAT
+  enabled: true
+error-no-self-promoting:
+  text: "&cSelf promoting isn't allowed!"
+  display-type: CHAT
+  enabled: true
+error-no-self-demoting:
+  text: "&cSelf demoting isn't allowed!"
+  display-type: CHAT
+  enabled: true
+error-no-self-kicking:
+  text: "&cSelf kicking isn't allowed!"
+  display-type: CHAT
+  enabled: true
+error-cant-promote:
+  text: "&cYou can't promote this player."
+  display-type: CHAT
+  enabled: true
+error-cant-demote:
+  text: "&cYou can't demote this player."
+  display-type: CHAT
+  enabled: true
+error-cant-kick:
+  text: "&cYou can't kick this player."
+  display-type: CHAT
+  enabled: true
+error-not-enough-money:
+  text: '&cYou do not have enough money!'
+  display-type: CHAT
+  enabled: true
+error-bank-not-enough-money:
+  text: '&cYour team bank does not have enough money!'
+  display-type: CHAT
+  enabled: true
+error-bank-limit-reached:
+  text: '&cYour team bank limit has been reached!'
+  display-type: CHAT
+  enabled: true
+error-feature-disabled:
+  text: '&cThis feature is currently disabled.'
+  display-type: CHAT
+  enabled: true
+error-economy-unavailable:
+  text: '&cEconomy system is currently unavailable.'
+  display-type: CHAT
+  enabled: true
+error-not-enough-members:
+  text: '&cYour team needs at least &e%min% &cmembers to use this feature.'
+  display-type: CHAT
+  enabled: true
+error-already-sent:
+  text: '&cYou already sent an invite to this player.'
+  display-type: CHAT
+  enabled: true
+error-admin-team-disbanded:
+  text: "&aThe team '%team_tag%' has been disbanded and a log for it has been created in plugins/SoChillTeam/adminLogs/%file_name%!"
+  display-type: CHAT
+  enabled: true
+misc-empty-team-placeholder:
+  text: N/A
+  display-type: CHAT
+  enabled: true
+misc-prefix:
+  text: '&e&lTEAMS &8➟ '
+  display-type: CHAT
+  enabled: true
+misc-teammsg-format:
+  text: '&6%player% &7(Team Chat) &8» &e%message%'
+  display-type: CHAT
+  enabled: true
+misc-teammsg-spy-format:
+  text: '&b[SPY] &6%player% &7(Team Chat) &8» &e%message%'
+  display-type: CHAT
+  enabled: true
+misc-allymsg-format:
+  text: '&8[&7%team%&8]&9%player% &7(Ally Chat) &8» &b%message%'
+  display-type: CHAT
+  enabled: true
+misc-allymsg-spy-format:
+  text: '&b[SPY] &8[&7%team%&8]&9%player% &7(Ally Chat) &8» &b%message%'
+  display-type: CHAT
+  enabled: true
+misc-leaderboard-papi-format:
+  text: '&e%rank% &7(&e%team_score%&7) - &6%team_tag% &7- &a%team_balance%$ &7- &eK:%kills% &7- &eD:%deaths% &7- &eM:%team_size%'
+  display-type: CHAT
+  enabled: true
+misc-has-team-papi:
+  text: 'Yes'
+  display-type: CHAT
+  enabled: true
+misc-no-team-papi:
+  text: 'No'
+  display-type: CHAT
+  enabled: true
+misc-no-role-papi:
+  text: No Role
+  display-type: CHAT
+  enabled: true
+misc-no-ally-papi:
+  text: No Ally
+  display-type: CHAT
+  enabled: true
+misc-help-admin:
+  text:
+    - '&6&lTeams &c&lAdmin &8»'
+    - '&e/teamadmin delete <team tag>&7, to delete a team.'
+    - '&e/teamadmin inspect <team tag>&7, to inspect a team.'
+    - '&e/teamadmin unally <team tag> <team tag>&7, to unally two teams.'
+    - '&e/teamadmin check <player>&7, to check a player team.'
+    - "&e/teamadmin enderchest/ec <player>&7, open a player's team's ender chest."
+    - '&e/teamadmin spy&7, spy on team and ally chats.'
+    - '&e/teamreload&7, reload configuration and menus.'
+  display-type: CHAT
+  enabled: true
+misc-help:
+  text:
+    - '&6&lTeams &8»'
+    - '&e/team&7, to open the team GUI.'
+    - '&e/teamchat <message>&7, to speak in the team chat.'
+    - '&e/allychat <message>&7, to speak in the ally chat.'
+    - '&e/team leaderboard&7, to open the team leaderboard.'
+    - '&e/team create [tag]&7, to create a team.'
+    - '&e/team gui&7, to open the team GUI.'
+    - '&e/team help&7, to receive the help message.'
+    - '&e/team invite <player>&7, to invite someone onto your team.'
+    - '&e/team stats&7, to open the stats menu.'
+    - '&e/team home [name]&7, to open the home menu or teleport.'
+    - '&e/team sethome <name>&7, to set a team home.'
+    - '&e/team delhome <name>&7, to delete a team home.'
+    - '&e/team allies&7, to open the ally menu.'
+    - '&e/team promote <player>&7, to promote someone.'
+    - '&e/team demote <player>&7, to demote someone.'
+    - '&e/team kick <player>&7, to kick someone.'
+    - '&e/team leave&7, to leave (or disband) your team.'
+    - '&e/team enderchest/ec&7, to open the team enderchest.'
+    - '&e/team bank&7, to open the team bank.'
+    - '&e/team info [tag]&7, to view team info.'
+    - '&e/team tag <newTag>&7, to change your team tag.'
+    - '&e/team color <color>&7, to open or pick your team color.'
+    - '&e/team ally add <player>&7, to propose an alliance.'
+    - '&e/team ally remove <team tag>&7, to revoke an alliance.'
+    - '&e/team accept <player>&7, to accept an invite.'
+    - '&e/team deny <player>&7, to deny an invite.'
+  display-type: CHAT
+  enabled: true

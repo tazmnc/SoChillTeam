@@ -1,0 +1,91 @@
+inventory:
+  title: '&b✹ &7Statistics Menu'
+  disposition:
+    - '---vst---'
+    - --kdmpb--
+    - '----c----'
+items:
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  kills:
+    name: '&b➶ KILLS'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the kills of your team.'
+    material: DIAMOND_SWORD
+    actions:
+      left-click: kills
+    symbol: "k"
+  deaths:
+    name: '&c✞ DEATHS'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the deaths of your team.'
+    material: DIAMOND_HELMET
+    actions:
+      left-click: deaths
+    symbol: "d"
+  mobs-killed:
+    name: '&d♞ KILLED MOBS'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the killed mobs of your team.'
+    material: WOODEN_SWORD
+    actions:
+      left-click: mobs_killed
+    symbol: "m"
+  blocks-broken:
+    name: '&a☭ BROKEN BLOCKS'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the broken blocks of your team.'
+    material: DIAMOND_PICKAXE
+    actions:
+      left-click: blocks_broken
+    symbol: "b"
+  blocks-placed:
+    name: '&e⟰ PLACED BLOCKS'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the placed blocks of your team.'
+    material: DIRT
+    actions:
+      left-click: blocks_placed
+    symbol: "p"
+  money:
+    name: '&6♕ MONEY'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the money of your team.'
+    material: GOLD_INGOT
+    actions:
+      left-click: money
+    symbol: "s"
+  playtime:
+    name: '&9⌛ PLAYTIME'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the playtime of your team.'
+    material: CLOCK
+    actions:
+      left-click: playtime
+    symbol: "t"
+  level:
+    name: '&a⑦ LEVEL'
+    lore:
+    - '&7Click on this item to'
+    - '&7see the level of your team.'
+    material: LECTERN
+    actions:
+      left-click: level
+    symbol: "v"
+  back:
+    name: '&eGO BACK'
+    lore:
+    - '&7Click here to go back.'
+    material: SPECTRAL_ARROW
+    actions:
+      left-click: go_back
+    symbol: "c"

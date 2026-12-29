@@ -1,0 +1,57 @@
+inventory:
+  title: '&b✹ &7Allies Menu %page%/%total%'
+  disposition:
+    - '----o----'
+    - '*'
+    - 'p---b---n'
+  # row amount for members
+  rows: 2
+values:
+  empty-slot-name: '&a&lClick to invite ally!'
+  empty-slot-material: GREEN_STAINED_GLASS_PANE
+  empty-slot-click-type: left-click
+  empty-slot-action: invite_ally
+  ally-item-name: '&b%team%'
+  ally-item-material: PLAYER_HEAD
+  ally-item-variant-name: '&a%team%'
+  ally-item-variant-material: PLAYER_HEAD
+  ally-item-variant-lore:
+    - '&c'
+    - '&cRight click&7 to remove this ally.'
+items:
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  owner:
+    name: '%team%'
+    lore:
+      - '&7This is your team.'
+    material: PLAYER_HEAD
+    symbol: "o"
+  back:
+    name: '&eGO BACK'
+    lore:
+      - '&7Click here to go back.'
+    material: SPECTRAL_ARROW
+    actions:
+      left-click: go_back
+    symbol: "b"
+  next-page:
+    name: '&7NEXT PAGE'
+    lore:
+      - '&7Click on this item to'
+      - '&7navigate to the next page.'
+    material: PAPER
+    actions:
+      left-click: to_next_page
+    symbol: "n"
+  previous-page:
+    name: '&7PREVIOUS PAGE'
+    lore:
+      - '&7Click on this item to'
+      - '&7navigate to the previous page.'
+    material: PAPER
+    actions:
+      left-click: to_previous_page
+    symbol: "p"

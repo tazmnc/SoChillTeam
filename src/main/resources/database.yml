@@ -1,0 +1,10 @@
+Leaderboard-Refresh-Rate: 45
+Database-Type: SQLite
+MySQL:
+  host: localhost
+  user: root
+  password: ''
+  database: teams
+  port: 3306
+  max-pool: 15
+  use-ssl: false

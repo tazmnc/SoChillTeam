@@ -1,0 +1,191 @@
+# ########################
+# #     Team Settings    #
+# ########################
+Team-Settings:
+  team-creation-cooldown: 10
+  team-tag:
+    max-length: 12
+    change-cooldown: '1h'
+    change-cost:
+      enabled: false
+      amount: 1000.0
+  banned-keywords:
+    - fuck
+    - cock
+    - dick
+    - pussy
+    - nigger
+    - nigga
+    - nazi
+    - hitler
+    - adolf
+    - reich
+    - bitch
+    - gay
+    - ass
+  return-balance-on-disband: true
+  default-friendly-fire-state: true
+  team-creation:
+    requires-payment: false
+    payment-amount: 100.0
+  team-home:
+    max-y-level-enabled: false
+    max-y-Level: 100
+  team-bank:
+    limit: 100000000000
+  default-limits:
+    members: 10
+    homes: 3
+    allies: 3
+  min-members-required:
+    enderchest: 2
+    home: 2
+    bank: 1
+  team-roles:
+    leader:
+      name: Leader
+      priority: -1
+      permissions:
+        - MANAGE_MEMBERS
+        - MANAGE_ALLIANCE
+        - ACCESS_BANK
+        - ACCESS_ENDERCHEST
+        - USE_HOME
+        - SET_HOME
+        - SWITCH_FRIENDLY_FIRE
+    co-leader:
+      name: Co-Leader
+      priority: 10
+      permissions:
+        - MANAGE_MEMBERS
+        - MANAGE_ALLIANCE
+        - ACCESS_BANK
+        - ACCESS_ENDERCHEST
+        - USE_HOME
+        - SET_HOME
+        - SWITCH_FRIENDLY_FIRE
+    officer:
+      name: Officer
+      priority: 8
+      permissions:
+        - MANAGE_MEMBERS
+        - MANAGE_ALLIANCE
+        - ACCESS_BANK
+        - ACCESS_ENDERCHEST
+        - USE_HOME
+        - SET_HOME
+        - SWITCH_FRIENDLY_FIRE
+    member:
+      name: Member
+      priority: 6
+      permissions:
+        - USE_HOME
+        - ACCESS_BANK
+        - ACCESS_ENDERCHEST
+    recruit:
+      name: Recruit
+      priority: 1
+      permissions:
+        - USE_HOME
+  team-colors:
+    red:
+      name: Red
+      material: RED_WOOL
+      color: '&c'
+      permission: 'sochillteam.color.red'
+    dark_red:
+      name: Dark Red
+      material: RED_TERRACOTTA
+      color: '&4'
+      permission: 'sochillteam.color.dark_red'
+    orange:
+      name: Orange
+      material: ORANGE_WOOL
+      color: '&6'
+      permission: ''
+    yellow:
+      name: Yellow
+      material: YELLOW_WOOL
+      color: '&e'
+      permission: ''
+    lime:
+      name: Lime
+      material: LIME_WOOL
+      color: '&a'
+      permission: ''
+    green:
+      name: Green
+      material: GREEN_WOOL
+      color: '&2'
+      permission: ''
+    aqua:
+      name: Aqua
+      material: LIGHT_BLUE_WOOL
+      color: '&b'
+      permission: ''
+    cyan:
+      name: Cyan
+      material: CYAN_WOOL
+      color: '&3'
+      permission: ''
+    blue:
+      name: Blue
+      material: BLUE_WOOL
+      color: '&9'
+      permission: ''
+    purple:
+      name: Purple
+      material: PURPLE_WOOL
+      color: '&5'
+      permission: ''
+    pink:
+      name: Pink
+      material: PINK_WOOL
+      color: '&d'
+      permission: ''
+    white:
+      name: White
+      material: WHITE_WOOL
+      color: '&f'
+      permission: ''
+
+# ########################
+# #   Command Settings   #
+# ########################
+Command-Settings:
+  team-command:
+    - team
+    - teams
+  teamchat-command: teamchat
+  allychat-command: allychat
+  teamreload-command: teamreload
+  teamadmin-command: teamadmin
+
+# ########################
+# #    Plugin Settings   #
+# ########################
+Plugin-Settings:
+  money-decimals:
+    thousand: '%number%K'
+    million: '%number%M'
+    billion: '%number%B'
+    trillion: '%number%T'
+  message-callback-settings:
+    lifetime: 30
+    cancel-phrase: cancel
+  invite-settings:
+    lifetime: 60
+  teleportation-timer: 5
+  toggle-features:
+    enderchest: true
+    bank: true
+    home: true
+    ally: true
+    leaderboard-gui: true
+    disable-economy: false
+  leaderboard:
+    death-factor: 3.0
+    kill-factor: 3.0
+    money-factor: 0.5
+  placeholders:
+    team-tag: '%value%'

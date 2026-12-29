@@ -1,0 +1,140 @@
+inventory:
+  title: '&b✹ &7Team Bank: %money%$'
+  disposition:
+    - -abcdefg-
+    - -hijklmn-
+    - o---p----
+
+items:
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  explain:
+    name: '&e&lTEAM BANK'
+    lore:
+    - '&7This is your team bank.'
+    material: SPECTRAL_ARROW
+    actions:
+      left-click: explain
+    symbol: "p"
+  goback:
+    name: '&c&lGO BACK'
+    lore:
+    - '&7Click here to go back.'
+    material: ARROW
+    actions:
+      left-click: go_back
+    symbol: "o"
+  add_1:
+    name: '&a&lADD $1'
+    lore:
+    - '&7Click to deposit $1.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_1
+    symbol: "a"
+  add_10:
+    name: '&a&lADD $10'
+    lore:
+    - '&7Click to deposit $10.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_10
+    symbol: "b"
+  add_100:
+    name: '&a&lADD $100'
+    lore:
+    - '&7Click to deposit $100.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_100
+    symbol: "c"
+  add_1000:
+    name: '&a&lADD $1000'
+    lore:
+    - '&7Click to deposit $1000.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_1000
+    symbol: "d"
+  add_10k:
+    name: '&a&lADD $10K'
+    lore:
+    - '&7Click to deposit $10K.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_10k
+    symbol: "e"
+  add_100k:
+    name: '&a&lADD $100K'
+    lore:
+    - '&7Click to deposit $100K.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_100k
+    symbol: "f"
+  add_1m:
+    name: '&a&lADD $1M'
+    lore:
+    - '&7Click to deposit $1M.'
+    material: GREEN_STAINED_GLASS_PANE
+    actions:
+      left-click: add_1m
+    symbol: "g"
+  take_1:
+    name: '&c&lTAKE $1'
+    lore:
+    - '&7Click to take $1.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_1
+    symbol: "h"
+  take_10:
+    name: '&c&lTAKE $10'
+    lore:
+    - '&7Click to take $10.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_10
+    symbol: "i"
+  take_100:
+    name: '&c&lTAKE $100'
+    lore:
+    - '&7Click to take $100.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_100
+    symbol: "j"
+  take_1000:
+    name: '&c&lTAKE $1000'
+    lore:
+    - '&7Click to take $1000.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_1000
+    symbol: "k"
+  take_10k:
+    name: '&c&lTAKE $10K'
+    lore:
+    - '&7Click to take $10K.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_10k
+    symbol: "l"
+  take_100k:
+    name: '&c&lTAKE $100K'
+    lore:
+    - '&7Click to take $100K.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_100k
+    symbol: "m"
+  take_1m:
+    name: '&c&lTAKE $1M'
+    lore:
+    - '&7Click to take $1M.'
+    material: RED_STAINED_GLASS_PANE
+    actions:
+      left-click: take_1m
+    symbol: "n"

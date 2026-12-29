@@ -1,0 +1,92 @@
+success-admin:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.0
+toggled:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 2.0
+untoggled:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.5
+teleported:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.0
+teleport-timer:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.5
+home-set:
+  sound: ui.loom.take_result
+  volume: 1.0
+  pitch: 1.0
+error:
+  sound: entity.villager.no
+  volume: 1.0
+  pitch: 1.0
+ui-open:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.0
+ui-click:
+  sound: ui.button.click
+  volume: 1.0
+  pitch: 1.0
+bank-add:
+  sound: entity.experience_orb.pickup
+  volume: 1.0
+  pitch: 1.0
+bank-withdraw:
+  sound: entity.item.pickup
+  volume: 1.0
+  pitch: 1.0
+invite-sent:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.5
+invite-received:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 2.0
+invite-accepted:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.5
+invite-refused:
+  sound: entity.villager.no
+  volume: 1.0
+  pitch: 2.0
+left-team:
+  sound: entity.horse.saddle
+  volume: 1.0
+  pitch: 1.0
+team-disbanded:
+  sound: entity.villager.death
+  volume: 1.0
+  pitch: 1.0
+create-team:
+  sound: ui.toast.challenge_complete
+  volume: 1.0
+  pitch: 1.0
+team-name-changed:
+  sound: entity.experience_orb.pickup
+  volume: 1.0
+  pitch: 1.0
+promoting:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.5
+demoting:
+  sound: block.note_block.pling
+  volume: 1.0
+  pitch: 1.0
+promoted:
+  sound: entity.player.levelup
+  volume: 1.0
+  pitch: 2.0
+demoted:
+  sound: entity.villager.hurt
+  volume: 1.0
+  pitch: 2.0

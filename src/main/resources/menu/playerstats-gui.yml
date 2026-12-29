@@ -1,0 +1,54 @@
+inventory:
+  title: '&b✹ &7Statistics Menu %page%/%total%'
+  disposition:
+    - '*'
+    - '*'
+    - '*'
+    - p---b---n
+  rows: 4
+values:
+  kills: '%value% Kills'
+  deaths: '%value% Deaths'
+  blocks-broken: '%value% Blocks Broken'
+  blocks-placed: '%value% Blocks Placed'
+  level: '%value% Levels'
+  mobs_killed: '%value% Mobs Killed'
+  money: $%value%
+  playtime: '%value% Playtime'
+  player-head-material: "PLAYER_HEAD"
+  player-head-title: '&b%player%'
+  player-head-owner: '%player%'
+  player-head-lore:
+    - '&7This player has &a%value%&7.'
+items:
+  blank:
+    name: '&e'
+    material: LIGHT_GRAY_STAINED_GLASS_PANE
+    symbol: "-"
+  back:
+    name: '&eGO BACK'
+    lore:
+    - '&7Click on this item to'
+    - '&7go back to the statistic menu.'
+    material: SPECTRAL_ARROW
+    actions:
+      left-click: go_back
+    symbol: "b"
+  next-page:
+    name: '&7NEXT PAGE'
+    lore:
+    - '&7Click on this item to'
+    - '&7navigate to the next page.'
+    material: PAPER
+    actions:
+      left-click: to_next_page
+    symbol: "n"
+  previous-page:
+    name: '&7PREVIOUS PAGE' 
+    lore:
+    - '&7Click on this item to'
+    - '&7navigate to the previous page.'
+    material: PAPER
+    actions:
+      left-click: to_previous_page
+    symbol: "p"

@@ -1,0 +1,48 @@
+name: SoChillTeam
+version: '${project.version}'
+author: MinhTaz
+description: Modern Folia & Paper Team plugin with customizable GUIs, Bank, Homes, Allies, Stats, and Enderchest.
+main: me.sochill.taz.SoChillTeamPlugin
+folia-supported: true
+api-version: '1.20'
+softdepend:
+  - PlaceholderAPI
+  - Vault
+  - WorldGuard
+  - Essentials
+  - DeluxeCombat
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+  - org.xerial:sqlite-jdbc:3.46.0.0
+  - com.mysql:mysql-connector-j:8.4.0
+commands:
+  team:
+    description: Main team command and GUI menu.
+    aliases: [teams]
+    usage: /team [subcommand]
+  teamchat:
+    description: Send a message in team chat or toggle team chat mode.
+    aliases: [tc]
+    usage: /teamchat [message]
+  allychat:
+    description: Send a message in ally chat or toggle ally chat mode.
+    aliases: [ac]
+    usage: /allychat [message]
+  teamreload:
+    description: Reload SoChillTeam configuration and menus.
+    permission: sochillteam.admin
+    usage: /teamreload
+  teamadmin:
+    description: Administrative commands for SoChillTeam.
+    aliases: [ta]
+    permission: sochillteam.admin
+    usage: /teamadmin <subcommand>
+permissions:
+  sochillteam.admin:
+    description: Full administrator permission for SoChillTeam.
+    default: op
+    children:
+      team.admin: true
+  team.admin:
+    description: Legacy admin permission node for SoChillTeam.
+    default: op
